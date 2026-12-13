@@ -46,7 +46,7 @@ OIDC mode: `SPRING_PROFILES_ACTIVE=oidc` + `DOCINTEL_OIDC_ISSUER=https://your-id
 ## Deployment
 
 - **Frontend → Netlify**: import this repo, base `frontend`, build `npm run build`, publish `frontend/dist`, env `VITE_API_BASE_URL=<Render backend URL>`. `netlify.toml` in repo root carries these settings.
-- **Backend → Render**: New → Blueprint → this repo (`render.yaml`: Docker web service `docintel-api` + PostgreSQL `docintel-db`, health check `/actuator/health`). Then set `CORS_ALLOWED_ORIGINS=https://<your-site>.netlify.app` on the service.
+- **Backend → Render**: New → Blueprint → this repo (`render.yaml`: Docker web service `docintel-api`, health check `/actuator/health`). Render free tier allows one free PostgreSQL per workspace, so set `DATABASE_URL` to the existing instance's internal connection string — this app isolates tables in the `docintel` schema — or point it at a dedicated database. Then set `CORS_ALLOWED_ORIGINS=https://<your-site>.netlify.app`.
 
 ## Security notes and boundaries
 

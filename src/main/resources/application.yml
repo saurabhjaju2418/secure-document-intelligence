@@ -11,8 +11,13 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+    properties:
+      hibernate:
+        default_schema: ${DOCINTEL_DB_SCHEMA:public}
   flyway:
     enabled: true
+    schemas: ${DOCINTEL_DB_SCHEMA:public}
+    create-schemas: true
   servlet:
     multipart:
       max-file-size: 10MB
