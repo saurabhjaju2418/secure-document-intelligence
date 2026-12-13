@@ -3,7 +3,7 @@
 **Status: 🔨 Building (Raw MVP → v1.0)** · Build order and phases below. One project at a time; this repo is built after the previous project ships v1.0, in portfolio order.
 
 ## Where it is today (honest)
-Raw MVP: OIDC-scoped document ingestion, AES-256-GCM encrypted chunks, keyword search with citations (Java 21 / Spring Boot 3.4.2). No UI, no semantic search, no file parsing yet.
+Phase 1 shipped 2026-12-13: Java 25 / Spring Boot 4.2, PDF/DOCX/TXT/MD upload with Apache Tika extraction, AES-256-GCM encrypted chunks, per-document ACLs + audit log, keyword search with citations, React workspace, seeded synthetic demo docs. MinIO storage when MINIO_ENDPOINT is set (Compose runs it locally); free-tier demo falls back to encrypted PostgreSQL for originals. No semantic search/OCR/PII yet (Phases 2-3).
 
 ## Target stack (project-specific)
 - **Apache Tika / PDFBox** extraction, **Tesseract OCR** for scans
@@ -31,11 +31,11 @@ Raw MVP: OIDC-scoped document ingestion, AES-256-GCM encrypted chunks, keyword s
 
 ## Phases
 ### Phase 1 — Core platform
-- [ ] Upgrade Java 21 → 25 LTS, Spring Boot 3.4.2 → 4.2
-- [ ] File upload (PDF/DOCX/TXT) + Tika extraction + MinIO storage
-- [ ] ACLs per document/collection + audit log
-- [ ] React document workspace (upload, list, search)
-- [ ] Tests: unit + Testcontainers; CI green
+- [x] Upgrade Java 21 → 25 LTS, Spring Boot 3.4.2 → 4.2
+- [x] File upload (PDF/DOCX/TXT) + Tika extraction + MinIO storage (MinIO when configured; encrypted-PostgreSQL fallback on free-tier demo)
+- [x] ACLs per document + audit log (collections later)
+- [x] React document workspace (upload, list, search)
+- [ ] Tests: unit/API tests pass locally (JDK 25); Testcontainers + CI green pending (CI workflow prepared, needs browser add — GitHub App cannot push workflows)
 
 ### Phase 2 — Semantic search + cited Q&A
 - [ ] Chunking + embeddings (Spring AI) + pgvector

@@ -1,0 +1,40 @@
+# Render Blueprint: Spring Boot API (Docker) + PostgreSQL.
+# After deploy: set CORS_ALLOWED_ORIGINS to the Netlify URL; set VITE_API_BASE_URL on Netlify to this service URL.
+# Free tier sleeps when idle; first request can take 30-60s.
+services:
+  - type: web
+    name: docintel-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase: {name: docintel-db, property: connectionString}
+      - key: DATABASE_USER
+        fromDatabase: {name: docintel-db, property: user}
+      - key: DATABASE_PASSWORD
+        fromDatabase: {name: docintel-db, property: password}
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: DOCUMENT_ENCRYPTION_PASSPHRASE
+        generateValue: true
+      # Optional MinIO/S3 original-file storage; unset = encrypted PostgreSQL fallback.
+      - key: MINIO_ENDPOINT
+        sync: false
+      - key: MINIO_ACCESS_KEY
+        sync: false
+      - key: MINIO_SECRET_KEY
+        sync: false
+      # Public demo logins (README); change for non-demo use.
+      - key: DOCINTEL_ADMIN_PASSWORD
+        value: demo-admin
+      - key: DOCINTEL_EDITOR_PASSWORD
+        value: demo-editor
+      - key: DOCINTEL_VIEWER_PASSWORD
+        value: demo-viewer
+databases:
+  - name: docintel-db
+    plan: free
+    databaseName: docintel
+    user: docintel

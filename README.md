@@ -1,46 +1,61 @@
 <div align="center">
 
-<img src="assets/project-banner.svg" alt="Animated secure document intelligence banner" width="900" />
+<img src="assets/project-banner.svg" alt="Secure document intelligence banner" width="900" />
 
 # Secure Document Intelligence
 
 **Private, cited answers begin with controlled document access.**
 
-Java 21 · Spring Boot · OIDC JWT · AES-GCM · PostgreSQL
+Java 25 · Spring Boot 4.2 · Apache Tika · AES-256-GCM · PostgreSQL · React 19
 
 </div>
 
-A document ingestion and keyword retrieval API. Each document is scoped to the authenticated OIDC subject, split into chunks, encrypted with AES-256-GCM before persistence, and returned as ranked excerpts with source and chunk citations.
+**Phase 1 shipped (2026-12-13): core platform.** Upload PDF/DOCX/TXT/MD, text is extracted with Apache Tika, split into chunks, encrypted with AES-256-GCM before persistence, and searchable with source/chunk citations. Per-document ACLs control who can see what, and every create/share/search/delete is audit-logged.
 
-## Implemented
+> Honest status: Phase 1 is keyword search with citations — no embeddings/LLM yet (Phase 2), no OCR for scans yet (Phase 2), no PII redaction yet (Phase 3). See [ROADMAP.md](ROADMAP.md).
 
-- OIDC JWT resource-server authentication for API routes.
-- POST /api/documents ingests bounded text content and stores encrypted chunks.
-- GET /api/documents lists only documents owned by the authenticated subject.
-- GET /api/documents/search?q=... decrypts only that subject's chunks, ranks by query-term matches, and returns source/chunk citations.
-- DELETE /api/documents/{id} deletes only a document owned by the caller.
-- Flyway schema, health endpoint, Docker Compose.
+## Demo
 
-## Run
+- Demo logins: `admin` / `demo-admin` (sees all + audit), `editor` / `demo-editor` (upload + share), `viewer` / `demo-viewer` (read-only, shared documents only)
+- Seeded synthetic demo documents are shared with `viewer`; an admin-only demo document proves ACL isolation.
+- Free-tier backend sleeps when idle — first load may take 30–60s. Live URLs are added here once Netlify/Render deploy completes.
 
-Configure an OIDC issuer and an AES key encoded as base64 containing exactly 32 random bytes. Keep secrets outside source control.
+## Implemented (Phase 1)
+
+- Java 25 LTS + Spring Boot 4.2, Spring Security demo Basic users (ADMIN/EDITOR/VIEWER) and an `oidc` profile (JWT resource server, `roles` claim).
+- `POST /api/documents/upload` — multipart PDF/DOCX/TXT/MD (max 10 MB), Apache Tika extraction; scanned/no-text files are rejected honestly (OCR is Phase 2).
+- `POST /api/documents` — paste-text ingestion. `GET /api/documents` lists owned + ACL-shared documents (admin sees all).
+- `GET /api/documents/search?q=...` — keyword ranking over decrypted chunks of visible documents only, excerpts with `source · chunk N` citations.
+- `POST /api/documents/{id}/share` — per-document ACL grants (VIEW/EDIT per subject). VIEWER role is read-only.
+- `DELETE /api/documents/{id}` — owner/admin only. `GET /api/audit` — audit trail (admin: all, others: own actions).
+- Original files: MinIO/S3 when `MINIO_ENDPOINT` is configured (Docker Compose runs MinIO locally); otherwise AES-GCM-encrypted into PostgreSQL — the honest demo fallback for free-tier Render. Chunks are always encrypted.
+- Flyway schema (V1 + V2 ACL/audit/storage), OpenAPI/Swagger UI, actuator health, security headers, CORS locked by env.
+- React 19 + TypeScript + Vite + Tailwind workspace: role sign-in, upload, paste text, list with ACL badges, share to viewer, delete, cited search, audit view.
+
+## Run locally
 
 ```bash
-$bytes = New-Object byte[] 32
-[Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
-[Convert]::ToBase64String($bytes)
-$env:DOCUMENT_ENCRYPTION_KEY = '<generated-value>'
-$env:JWT_ISSUER_URI = 'https://your-identity-provider.example/issuer'
-docker compose up --build
+docker compose up --build          # API :8080, PostgreSQL, MinIO :9000 (console :9001)
+cd frontend && npm install && npm run dev   # workspace :5173
 ```
 
-Send a valid `Authorization: Bearer <access-token>` with API requests. Ingested text is limited to 200,000 characters per request.
+Encryption key: set `DOCUMENT_ENCRYPTION_KEY` (base64, 32 bytes) or `DOCUMENT_ENCRYPTION_PASSPHRASE` (SHA-256 derived; Render generates one). The built-in demo passphrase must be changed for any non-demo use. Lost keys make content unrecoverable.
+
+OIDC mode: `SPRING_PROFILES_ACTIVE=oidc` + `DOCINTEL_OIDC_ISSUER=https://your-idp.example/issuer`.
+
+## Deployment
+
+- **Frontend → Netlify**: import this repo, base `frontend`, build `npm run build`, publish `frontend/dist`, env `VITE_API_BASE_URL=<Render backend URL>`. `netlify.toml` in repo root carries these settings.
+- **Backend → Render**: New → Blueprint → this repo (`render.yaml`: Docker web service `docintel-api` + PostgreSQL `docintel-db`, health check `/actuator/health`). Then set `CORS_ALLOWED_ORIGINS=https://<your-site>.netlify.app` on the service.
 
 ## Security notes and boundaries
 
-Content chunks are encrypted with AES/GCM/NoPadding using a fresh 96-bit nonce per chunk and a 128-bit authentication tag. The encryption key is external configuration and must be managed and rotated through a secrets manager. Lost keys make content unrecoverable. The prototype does not include malware scanning, file format parsing, key rotation/versioning, rate limits, audit retention, embeddings, an LLM, or production hardening. Keyword retrieval is deterministic; it does not generate answers. Validate identity-provider claims and operational controls before real sensitive data is used.
+AES/GCM/NoPadding, fresh 96-bit nonce per chunk/file, 128-bit tag. Keys are external configuration; manage/rotate via a secrets manager. Not yet included: malware scanning, OCR, embeddings/LLM answers, PII redaction, key rotation/versioning, rate limits, retention policies. Keyword retrieval is deterministic and does not generate answers. Demo documents are synthetic; do not upload real sensitive data to the public demo.
+
+## Tests
+
+Backend API tests (upload TXT + PDF extraction, ACL share/isolation, viewer read-only, audit, unsupported-file rejection) run with `mvn test` on JDK 25. CI workflow is prepared in `.github/workflows/ci.yml`.
 
 ## License
 
 MIT. See LICENSE.
-

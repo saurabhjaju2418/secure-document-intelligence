@@ -1,0 +1,12 @@
+# Netlify hosts ONLY the React frontend. API + PostgreSQL run on Render (render.yaml).
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"
+[build.environment]
+  NODE_VERSION = "22"
+  # Set VITE_API_BASE_URL in Netlify UI to the Render backend URL.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

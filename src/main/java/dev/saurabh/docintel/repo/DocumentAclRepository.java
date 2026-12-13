@@ -1,0 +1,3 @@
+package dev.saurabh.docintel.repo;
+import dev.saurabh.docintel.domain.*;import org.springframework.data.jpa.repository.*;import org.springframework.data.repository.query.Param;import java.util.*;
+public interface DocumentAclRepository extends JpaRepository<DocumentAcl,UUID>{List<DocumentAcl> findBySubject(String subject);List<DocumentAcl> findByDocumentId(UUID documentId);Optional<DocumentAcl> findByDocumentIdAndSubject(UUID documentId,String subject);void deleteByDocumentId(UUID documentId);@Query("select a.document.id from DocumentAcl a where a.subject=:s") List<UUID> findDocumentIdsBySubject(@Param("s") String s);}
