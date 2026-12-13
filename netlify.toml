@@ -1,12 +1,24 @@
-# Netlify hosts ONLY the React frontend. API + PostgreSQL run on Render (render.yaml).
+# LOCAL-FIRST: Netlify hosts ONLY the static PWA. There is no backend and
+# NO environment variables are needed. Documents are parsed, encrypted,
+# stored (IndexedDB) and searched entirely in the user's browser —
+# they never leave the device.
 [build]
   base = "frontend"
   command = "npm run build"
   publish = "dist"
 [build.environment]
   NODE_VERSION = "22"
-  # Set VITE_API_BASE_URL in Netlify UI to the Render backend URL.
 [[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200
+# CSP locks the app to its own origin: connect-src 'self' means the page
+# cannot send document content (or anything else) to any other server.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; worker-src 'self' blob:; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Cross-Origin-Opener-Policy = "same-origin"

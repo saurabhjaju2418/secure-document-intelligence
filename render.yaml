@@ -1,37 +1,12 @@
-# Render Blueprint: Spring Boot API (Docker) + PostgreSQL.
-# After deploy: set CORS_ALLOWED_ORIGINS to the Netlify URL; set VITE_API_BASE_URL on Netlify to this service URL.
-# Free tier sleeps when idle; first request can take 30-60s.
-services:
-  - type: web
-    name: docintel-api
-    runtime: docker
-    plan: free
-    dockerfilePath: ./Dockerfile
-    healthCheckPath: /actuator/health
-    envVars:
-      # Render free tier allows ONE free PostgreSQL per workspace (already used by
-      # Beacon). Set DATABASE_URL to that instance's INTERNAL connection string;
-      # this app isolates its tables in the docintel schema (DOCINTEL_DB_SCHEMA).
-      # For a dedicated database, create docintel-db and point DATABASE_URL at it.
-      - key: DATABASE_URL
-        sync: false
-      - key: DOCINTEL_DB_SCHEMA
-        value: docintel
-      - key: CORS_ALLOWED_ORIGINS
-        sync: false
-      - key: DOCUMENT_ENCRYPTION_PASSPHRASE
-        generateValue: true
-      # Optional MinIO/S3 original-file storage; unset = encrypted PostgreSQL fallback.
-      - key: MINIO_ENDPOINT
-        sync: false
-      - key: MINIO_ACCESS_KEY
-        sync: false
-      - key: MINIO_SECRET_KEY
-        sync: false
-      # Public demo logins (README); change for non-demo use.
-      - key: DOCINTEL_ADMIN_PASSWORD
-        value: demo-admin
-      - key: DOCINTEL_EDITOR_PASSWORD
-        value: demo-editor
-      - key: DOCINTEL_VIEWER_PASSWORD
-        value: demo-viewer
+# INTENTIONALLY EMPTY (local-first refactor, 2026-12-13).
+#
+# The deployed app is a static PWA on Netlify only (see netlify.toml).
+# User documents must never leave their device, so there is NO Render
+# backend, NO database, and NO document API in the deployed path.
+# The previous docintel-api service should stay suspended / be deleted.
+#
+# The Spring Boot code in src/ is kept as LEGACY / OPTIONAL self-hosted
+# reference only. Deploying it would move documents to a server, which
+# contradicts this project's privacy requirement — do not deploy it as
+# the public demo.
+services: []

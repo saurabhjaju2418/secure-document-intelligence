@@ -4,57 +4,62 @@
 
 # Secure Document Intelligence
 
-**Private, cited answers begin with controlled document access.**
+**Your documents never leave this device.**
 
-Java 25 · Spring Boot 4.2 · Apache Tika · AES-256-GCM · PostgreSQL · React 19
+React 19 · TypeScript · pdf.js · mammoth · WebCrypto AES-256-GCM · IndexedDB · PWA
 
 </div>
 
-**Phase 1 shipped (2026-12-13): core platform.** Upload PDF/DOCX/TXT/MD, text is extracted with Apache Tika, split into chunks, encrypted with AES-256-GCM before persistence, and searchable with source/chunk citations. Per-document ACLs control who can see what, and every create/share/search/delete is audit-logged.
+**Local-first Phase 1 shipped (2026-12-13).** This is a static PWA with **no document
+server**: files are parsed in your browser, encrypted with a key derived from your
+passphrase, stored only in your browser's IndexedDB, and searched locally with
+`source · chunk N` citations. No document content, filename, or extracted text is
+sent to any server or analytics — the deployed CSP is `connect-src 'self'`, and the
+app works offline after first load.
 
-> Honest status: Phase 1 is keyword search with citations — no embeddings/LLM yet (Phase 2), no OCR for scans yet (Phase 2), no PII redaction yet (Phase 3). See [ROADMAP.md](ROADMAP.md).
+> Honest status: keyword search with citations — no embeddings/LLM yet. Phase 2
+> semantic search will also run **on-device** (local embeddings model in the
+> browser). No OCR for scans yet. See [ROADMAP.md](ROADMAP.md).
 
-## Demo
+## How it works
 
-- Demo logins: `admin` / `demo-admin` (sees all + audit), `editor` / `demo-editor` (upload + share), `viewer` / `demo-viewer` (read-only, shared documents only)
-- Seeded synthetic demo documents are shared with `viewer`; an admin-only demo document proves ACL isolation.
-- Free-tier backend sleeps when idle — first load may take 30–60s. Live URLs are added here once Netlify/Render deploy completes.
-
-## Implemented (Phase 1)
-
-- Java 25 LTS + Spring Boot 4.2, Spring Security demo Basic users (ADMIN/EDITOR/VIEWER) and an `oidc` profile (JWT resource server, `roles` claim).
-- `POST /api/documents/upload` — multipart PDF/DOCX/TXT/MD (max 10 MB), Apache Tika extraction; scanned/no-text files are rejected honestly (OCR is Phase 2).
-- `POST /api/documents` — paste-text ingestion. `GET /api/documents` lists owned + ACL-shared documents (admin sees all).
-- `GET /api/documents/search?q=...` — keyword ranking over decrypted chunks of visible documents only, excerpts with `source · chunk N` citations.
-- `POST /api/documents/{id}/share` — per-document ACL grants (VIEW/EDIT per subject). VIEWER role is read-only.
-- `DELETE /api/documents/{id}` — owner/admin only. `GET /api/audit` — audit trail (admin: all, others: own actions).
-- Original files: MinIO/S3 when `MINIO_ENDPOINT` is configured (Docker Compose runs MinIO locally); otherwise AES-GCM-encrypted into PostgreSQL — the honest demo fallback for free-tier Render. Chunks are always encrypted.
-- Flyway schema (V1 + V2 ACL/audit/storage), OpenAPI/Swagger UI, actuator health, security headers, CORS locked by env.
-- React 19 + TypeScript + Vite + Tailwind workspace: role sign-in, upload, paste text, list with ACL badges, share to viewer, delete, cited search, audit view.
+- **Parse in browser:** PDF via pdf.js, DOCX via mammoth, TXT/MD natively (max 10 MB/file). Scanned/no-text PDFs are rejected honestly.
+- **Encrypt at rest on device:** passphrase → PBKDF2-HMAC-SHA256 (600,000 iterations) → AES-256-GCM key, fresh 96-bit nonce per record. Titles, filenames, text and audit details are ciphertext in IndexedDB; plaintext exists only in memory while unlocked. Lock clears key + decrypted docs from memory.
+- **Forgotten passphrase = data unrecoverable**, by design. Export an encrypted backup (still passphrase-protected) and import it on another device/browser yourself.
+- **Local profiles:** admin / editor / viewer are profiles on this one device. “Sharing” grants another local profile access on the same device. True multi-user sharing and cross-device sync would require a server and are **intentionally not done** — documents must not leave the device.
+- **Audit log:** local only, encrypted like documents.
+- **Privacy panel in UI:** what is stored where, export/import encrypted backup, delete-all-my-data.
+- **Seeded demo documents are synthetic** and labelled as such (2 shared with viewer profile, 1 admin-only proving local isolation).
+- **PWA:** manifest + service worker (app-shell cache only); installable, offline after first load.
 
 ## Run locally
 
 ```bash
-docker compose up --build          # API :8080, PostgreSQL, MinIO :9000 (console :9001)
-cd frontend && npm install && npm run dev   # workspace :5173
+cd frontend && npm install && npm run dev   # http://localhost:5173
+npm test                                     # crypto / chunk / search unit tests
+npm run build                                # production static build
 ```
 
-Encryption key: set `DOCUMENT_ENCRYPTION_KEY` (base64, 32 bytes) or `DOCUMENT_ENCRYPTION_PASSPHRASE` (SHA-256 derived; Render generates one). The built-in demo passphrase must be changed for any non-demo use. Lost keys make content unrecoverable.
-
-OIDC mode: `SPRING_PROFILES_ACTIVE=oidc` + `DOCINTEL_OIDC_ISSUER=https://your-idp.example/issuer`.
+No environment variables. No backend to start.
 
 ## Deployment
 
-- **Frontend → Netlify**: import this repo, base `frontend`, build `npm run build`, publish `frontend/dist`, env `VITE_API_BASE_URL=<Render backend URL>`. `netlify.toml` in repo root carries these settings.
-- **Backend → Render**: New → Blueprint → this repo (`render.yaml`: Docker web service `docintel-api`, health check `/actuator/health`). Render free tier allows one free PostgreSQL per workspace, so set `DATABASE_URL` to the existing instance's internal connection string — this app isolates tables in the `docintel` schema — or point it at a dedicated database. Then set `CORS_ALLOWED_ORIGINS=https://<your-site>.netlify.app`.
+- **Netlify (static only):** import this repo, site name `secure-doc-intelligence-console`, base `frontend`, build `npm run build`, publish `frontend/dist`. `netlify.toml` carries this plus CSP/security headers. **No env vars.**
+- **Render: none.** `render.yaml` is intentionally empty — no backend, no database. The earlier `docintel-api` service should stay suspended/be deleted.
+- **Legacy backend:** the Spring Boot code in `src/` (Java 25 / Boot 4.2 / Tika / PostgreSQL) is kept as optional self-hosted reference only. It is **not** part of the deployed app; deploying it would move documents to a server, contradicting the privacy requirement.
 
-## Security notes and boundaries
+## Honest limitations
 
-AES/GCM/NoPadding, fresh 96-bit nonce per chunk/file, 128-bit tag. Keys are external configuration; manage/rotate via a secrets manager. Not yet included: malware scanning, OCR, embeddings/LLM answers, PII redaction, key rotation/versioning, rate limits, retention policies. Keyword retrieval is deterministic and does not generate answers. Demo documents are synthetic; do not upload real sensitive data to the public demo.
+- No cross-device sync or real multi-user sharing (by design — see above).
+- Browser storage limits apply; clearing site data deletes the vault (export backups).
+- Keyword retrieval is deterministic and does not generate answers. No OCR, PII redaction, or semantic search yet — all future phases must stay on-device.
+- Anyone with your unlocked device + passphrase can read the documents; the passphrase is the only key.
 
 ## Tests
 
-Backend API tests (upload TXT + PDF extraction, ACL share/isolation, viewer read-only, audit, unsupported-file rejection) run with `mvn test` on JDK 25. CI workflow is prepared in `.github/workflows/ci.yml`.
+`cd frontend && npm test` — AES-GCM/PBKDF2 roundtrip + wrong-passphrase rejection,
+chunking, local-profile ACL search with citations. `npm run build` type-checks and
+bundles; parsers are lazy-loaded chunks.
 
 ## License
 
