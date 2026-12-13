@@ -1,0 +1,38 @@
+import { Capacitor } from '@capacitor/core';
+import { App } from '@capacitor/app';
+import { SplashScreen } from '@capacitor/splash-screen';
+import { StatusBar, Style } from '@capacitor/status-bar';
+
+/** Native-shell setup. No-ops on the web/PWA build. No network use. */
+export async function initNative(): Promise<void> {
+  if (!Capacitor.isNativePlatform()) return;
+  try {
+    await StatusBar.setStyle({ style: Style.Dark });
+    await StatusBar.setBackgroundColor({ color: '#0b0f14' });
+  } catch { /* status bar is cosmetic */ }
+  // Android hardware back: close dialogs/history first, else exit app.
+  App.addListener('backButton', ({ canGoBack }) => {
+    if (canGoBack) window.history.back();
+    else void App.exitApp();
+  });
+  try { await SplashScreen.hide(); } catch { /* already hidden */ }
+}
+
+export const isNativeApp = (): boolean => Capacitor.isNativePlatform();
+
+/** Download/export the ORIGINAL file. Native: write to cache + share sheet
+ *  (user chooses Files/Drive/etc). Web: anchor download. No network. */
+export async function downloadOriginal(sourceName: string, mime: string, bytes: Uint8Array): Promise<void> {
+  if (Capacitor.isNativePlatform()) {
+    const { Filesystem, Directory } = await import('@capacitor/filesystem');
+    const { Share } = await import('@capacitor/share');
+    let b64 = ''; bytes.forEach(b => { b64 += String.fromCharCode(b); });
+    const written = await Filesystem.writeFile({
+      path: sourceName, data: btoa(b64), directory: Directory.Cache });
+    await Share.share({ title: sourceName, url: written.uri });
+    return;
+  }
+  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: mime }));
+  const a = document.createElement('a'); a.href = url; a.download = sourceName; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}

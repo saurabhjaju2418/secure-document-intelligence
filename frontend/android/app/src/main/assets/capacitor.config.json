@@ -1,0 +1,25 @@
+{
+	"appId": "com.saurabhjaju.docintelligence",
+	"appName": "Doc Intelligence",
+	"webDir": "dist",
+	"backgroundColor": "#0b0f14",
+	"android": {
+		"allowMixedContent": false
+	},
+	"ios": {
+		"contentInset": "always",
+		"backgroundColor": "#0b0f14"
+	},
+	"plugins": {
+		"SplashScreen": {
+			"launchShowDuration": 600,
+			"launchAutoHide": true,
+			"backgroundColor": "#0b0f14",
+			"showSpinner": false
+		},
+		"StatusBar": {
+			"style": "DARK",
+			"backgroundColor": "#0b0f14"
+		}
+	}
+}

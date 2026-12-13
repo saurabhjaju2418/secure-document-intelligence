@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { chunkText, newId, searchDocs, visibleTo,
+import { b64ToBytes, bytesToB64, CATEGORIES, chunkText, expiryStatus, formatBytes, newId, searchDocs, suggestCategory, visibleTo,
   type AuditRecord, type DocRecord, type Hit, type Profile } from './local/core';
 import { addAudit, createVault, deleteAllData, deleteDoc, exportBackup, getMeta, importBackup,
   loadAudit, loadDocs, saveDoc, storageEstimate, unlockVault, type BackupFile } from './local/store';
 import { extractText } from './local/parse';
+import { downloadOriginal } from './native';
 
 const PROFILES: { id: Profile; label: string }[] = [
   { id: 'admin', label: 'Admin profile (sees all local docs + audit)' },
@@ -25,6 +26,9 @@ export default function App() {
   const [title, setTitle] = useState(''); const [text, setText] = useState('');
   const [err, setErr] = useState(''); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
   const [storage, setStorage] = useState(''); const [drag, setDrag] = useState(false);
+  const [catFilter, setCatFilter] = useState('All');
+  const [catChoice, setCatChoice] = useState('Auto-detect'); const [customCat, setCustomCat] = useState('');
+  const [expiry, setExpiry] = useState('');
   const importRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => { getMeta().then(m => setHasVault(!!m)).catch(e => setErr(String(e))); }, []);
@@ -54,16 +58,31 @@ export default function App() {
     finally { setBusy(false); }
   }
   function lock() { setKey(null); setDocs([]); setHits([]); setAudit([]); setMsg('Locked. Key and decrypted documents cleared from memory.'); }
-  async function addDocument(sourceName: string, contentType: string, fileSize: number, fullText: string) {
+  async function addDocument(sourceName: string, contentType: string, fileSize: number, fullText: string, original?: Uint8Array) {
     if (!key) return;
+    const category = catChoice === 'Auto-detect' ? suggestCategory(sourceName, fullText)
+      : catChoice === '__custom' ? (customCat.trim() || 'Other') : catChoice;
     const doc: DocRecord = { id: newId(), title: title.trim() || sourceName.replace(/\.[^.]+$/, ''),
       sourceName, contentType, fileSize, owner: profile, sharedWith: [],
-      createdAt: new Date().toISOString(), chunks: chunkText(fullText) };
+      createdAt: new Date().toISOString(), chunks: chunkText(fullText), category,
+      expiryDate: expiry || undefined, originalB64: original ? bytesToB64(original) : undefined };
     await saveDoc(key, doc); await log('DOCUMENT_CREATED', `${doc.title} (${doc.chunks.length} encrypted chunks, on-device)`);
-    setTitle(''); setMsg(`Saved “${doc.title}” encrypted on this device only.`);
+    setTitle(''); setExpiry(''); setMsg(`Saved “${doc.title}” in ${category}, encrypted on this device only.`);
   }
   async function handleFile(file: File) {
-    await act(async () => addDocument(file.name, file.type || 'application/octet-stream', file.size, await extractText(file)));
+    if (file.size > 5 * 1024 * 1024 && !window.confirm(
+      `This file is ${formatBytes(file.size)}. The original will be stored encrypted on this device and counts toward device storage. Continue?`)) return;
+    await act(async () => addDocument(file.name, file.type || 'application/octet-stream', file.size,
+      await extractText(file), new Uint8Array(await file.arrayBuffer())));
+  }
+  async function doDownload(d: DocRecord) {
+    await act(async () => {
+      const bytes = d.originalB64 ? b64ToBytes(d.originalB64)
+        : new TextEncoder().encode(d.chunks.join('\n\n')); // seeded/pasted docs: text export
+      await downloadOriginal(d.sourceName, d.contentType, bytes);
+      await log('DOCUMENT_DOWNLOADED', `${d.title} original exported by user (${formatBytes(bytes.length)})`);
+      setMsg(`Downloaded original “${d.sourceName}” (${formatBytes(bytes.length)}).`);
+    });
   }
   async function doExport() {
     await act(async () => {
@@ -110,7 +129,16 @@ export default function App() {
       </>}
     </div></main>);
 
-  const visible = docs.filter(d => visibleTo(d, profile));
+  const allVisible = docs.filter(d => visibleTo(d, profile));
+  const customCats = [...new Set(allVisible.map(d => d.category || 'Other'))]
+    .filter(c => !CATEGORIES.some(k => k.name === c));
+  const chips = ['All', ...CATEGORIES.map(c => c.name), ...customCats];
+  const countFor = (c: string) => c === 'All' ? allVisible.length
+    : allVisible.filter(d => (d.category || 'Other') === c).length;
+  const visible = catFilter === 'All' ? allVisible
+    : allVisible.filter(d => (d.category || 'Other') === catFilter);
+  const reminders = allVisible.filter(d => expiryStatus(d.expiryDate) === 'expired' || expiryStatus(d.expiryDate) === 'soon')
+    .sort((a, b) => (a.expiryDate || '').localeCompare(b.expiryDate || ''));
   return (
     <main className="max-w-5xl mx-auto p-6">
       <header className="flex flex-wrap gap-3 items-center justify-between">
@@ -127,39 +155,80 @@ export default function App() {
       {err && <p className="bg-red-950 border border-red-800 rounded-lg p-3 mt-4 text-sm">{err}</p>}
       {msg && <p className="bg-emerald-950 border border-emerald-800 rounded-lg p-3 mt-4 text-sm">{msg}</p>}
 
-      <section className={card}><h2 className="font-bold text-lg">Search with citations (local)</h2>
+      <div className="flex flex-wrap gap-2 mt-5">
+        {chips.map(c => <button key={c} onClick={() => { setCatFilter(c); setHits([]); }}
+          className={`rounded-full px-3 py-1.5 text-sm ${catFilter === c ? 'bg-emerald-500 text-black font-semibold' : 'bg-slate-800'}`}>
+          {CATEGORIES.find(k => k.name === c)?.emoji ?? '📁'} {c} ({countFor(c)})</button>)}
+      </div>
+      {reminders.length > 0 && <section className="bg-amber-950 border border-amber-800 rounded-xl p-4 mt-4">
+        <h2 className="font-bold">⏰ Expiry reminders (on this device)</h2>
+        {reminders.map(d => <p key={d.id} className="text-sm mt-1">
+          {expiryStatus(d.expiryDate) === 'expired' ? '🔴 Expired' : '🟠 Expiring soon'}: <b>{d.title}</b>
+          {' '}({d.category || 'Other'}) — {d.expiryDate}</p>)}
+      </section>}
+      <section className={card}><h2 className="font-bold text-lg">Search with citations (local{catFilter !== 'All' ? `, in ${catFilter}` : ''})</h2>
         <div className="flex gap-2 mt-3">
           <input className="flex-1 bg-slate-800 rounded-lg px-3 py-2" value={q} onChange={e => setQ(e.target.value)}
             placeholder="Search documents visible to this profile" />
           <button className={btn} disabled={busy} onClick={() => act(async () => {
-            setHits(searchDocs(docs, profile, q)); await log('SEARCH', `Local search: ${q}`); })}>Search</button>
+            setHits(searchDocs(docs, profile, q, 20, catFilter)); await log('SEARCH', `Local search: ${q}`); })}>Search</button>
         </div>
         {hits.map((h, i) => <div key={i} className="border-t border-slate-800 py-3"><b>{h.title}</b>{' '}
           <span className="text-emerald-300 text-sm">[{h.citation}]</span>
           <p className="text-slate-300 text-sm mt-1">{h.excerpt}</p></div>)}
       </section>
 
-      {profile !== 'viewer' && <section className={card}><h2 className="font-bold text-lg">Add document (stays on this device)</h2>
+      {profile !== 'viewer' && <section className={card}><h2 className="font-bold text-lg">Upload to vault (on this device only)</h2>
         <input className={input} placeholder="Title (optional for upload)" value={title} onChange={e => setTitle(e.target.value)} />
+        <div className="flex flex-wrap gap-2 mt-3 items-center">
+          <label className="text-sm text-slate-400">Category</label>
+          <select className="bg-slate-800 rounded-lg px-3 py-2" value={catChoice} onChange={e => setCatChoice(e.target.value)}>
+            <option>Auto-detect</option>
+            {CATEGORIES.map(c => <option key={c.name} value={c.name}>{c.emoji} {c.name}</option>)}
+            <option value="__custom">➕ Custom category…</option>
+          </select>
+          {catChoice === '__custom' && <input className="bg-slate-800 rounded-lg px-3 py-2" placeholder="Custom category name"
+            value={customCat} onChange={e => setCustomCat(e.target.value)} />}
+          <label className="text-sm text-slate-400">Expiry date (optional)</label>
+          <input type="date" className="bg-slate-800 rounded-lg px-3 py-2" value={expiry} onChange={e => setExpiry(e.target.value)} />
+        </div>
+        <p className="text-xs text-slate-500 mt-1">Auto-detect reads filename/text keywords on this device only
+          (e.g. Emirates ID, passport, Aadhaar, PAN, Ejari, marksheet) — you can change the category anytime.</p>
         <div onDragOver={e => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
           onDrop={e => { e.preventDefault(); setDrag(false); const f = e.dataTransfer.files[0]; if (f) void handleFile(f); }}
           className={`mt-3 border-2 border-dashed rounded-xl p-6 text-center text-sm ${drag ? 'border-emerald-400 text-emerald-300' : 'border-slate-700 text-slate-400'}`}>
-          Drag &amp; drop PDF / DOCX / TXT / MD here — parsed in your browser, never uploaded
+          Drag &amp; drop PDF / DOCX / TXT / MD here (max 10 MB) — original stored encrypted on this device, parsed locally, never uploaded. Download the original anytime.
           <input type="file" accept=".pdf,.docx,.txt,.md" className="mt-3 block mx-auto" disabled={busy}
             onChange={e => { const f = e.target.files?.[0]; if (f) void handleFile(f); e.target.value = ''; }} />
         </div>
         <textarea className={input} rows={3} placeholder="…or paste text" value={text} onChange={e => setText(e.target.value)} />
         <button className={`${btn} mt-2`} disabled={busy || !text.trim()}
-          onClick={() => act(async () => { await addDocument((title || 'Pasted note') + '.txt', 'text/plain', text.length, text); setText(''); })}>Save text</button>
+          onClick={() => act(async () => { await addDocument((title || 'Pasted note') + '.txt', 'text/plain', text.length, text, new TextEncoder().encode(text)); setText(''); })}>Save text</button>
       </section>}
 
       <section className="mt-6"><h2 className="font-bold text-lg">Documents on this device ({visible.length} visible to {profile})</h2>
         {visible.map(d => <div key={d.id} className="bg-slate-900 border border-slate-700 rounded-xl p-4 mt-3">
           <div className="flex flex-wrap justify-between gap-2"><b>{d.title}</b>
-            <span className="text-xs bg-slate-800 rounded px-2 py-1">{d.synthetic ? 'synthetic demo · ' : ''}owner {d.owner}</span></div>
-          <p className="text-slate-400 text-sm">{d.sourceName} · {d.chunks.length} encrypted chunks
+            <span className="text-xs bg-slate-800 rounded px-2 py-1">{CATEGORIES.find(k => k.name === (d.category || 'Other'))?.emoji ?? '📁'} {d.category || 'Other'}
+              {d.expiryDate ? ` · expires ${d.expiryDate}${expiryStatus(d.expiryDate) === 'expired' ? ' 🔴' : expiryStatus(d.expiryDate) === 'soon' ? ' 🟠' : ''}` : ''}
+              {d.synthetic ? ' · synthetic demo' : ''} · owner {d.owner}</span></div>
+          <p className="text-slate-400 text-sm">{d.sourceName} · {formatBytes(d.fileSize)} · {d.chunks.length} encrypted chunks
             {d.sharedWith.length ? ` · shared locally: ${d.sharedWith.join(', ')}` : ''}</p>
-          {profile !== 'viewer' && (d.owner === profile || profile === 'admin') && <div className="flex flex-wrap gap-2 mt-2">
+          <div className="flex flex-wrap gap-2 mt-2">
+            <button className={ghost} disabled={busy} onClick={() => void doDownload(d)}>
+              ⬇️ Download original ({formatBytes(d.fileSize)})</button>
+          </div>
+          {profile !== 'viewer' && (d.owner === profile || profile === 'admin') && <div className="flex flex-wrap gap-2 mt-2 items-center">
+            <select className="bg-slate-800 rounded-lg px-2 py-2 text-sm" value={d.category || 'Other'} disabled={busy}
+              onChange={e => { const v = e.target.value; void act(async () => {
+                const cat = v === '__custom' ? (window.prompt('Custom category name:') || d.category || 'Other') : v;
+                await saveDoc(key, { ...d, category: cat }); await log('CATEGORY_CHANGED', `${d.title} → ${cat}`); }); }}>
+              {[...CATEGORIES.map(c => c.name), ...customCats].map(c => <option key={c} value={c}>{c}</option>)}
+              <option value="__custom">➕ Custom…</option>
+            </select>
+            <input type="date" className="bg-slate-800 rounded-lg px-2 py-2 text-sm" value={d.expiryDate || ''} disabled={busy}
+              onChange={e => { const v = e.target.value; void act(async () => {
+                await saveDoc(key, { ...d, expiryDate: v || undefined }); }); }} />
             <button className={ghost} disabled={busy} onClick={() => act(async () => {
               const shared = d.sharedWith.includes('viewer') ? d.sharedWith.filter(s => s !== 'viewer') : [...d.sharedWith, 'viewer' as Profile];
               await saveDoc(key, { ...d, sharedWith: shared });

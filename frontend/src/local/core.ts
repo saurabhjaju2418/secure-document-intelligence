@@ -4,6 +4,8 @@ export type Profile = 'admin' | 'editor' | 'viewer';
 export interface DocRecord {
   id: string; title: string; sourceName: string; contentType: string; fileSize: number;
   owner: Profile; sharedWith: Profile[]; createdAt: string; chunks: string[]; synthetic?: boolean;
+  category?: string; expiryDate?: string; // YYYY-MM-DD, optional, on-device reminder
+  originalB64?: string; // original file bytes, base64 inside the AES-GCM encrypted record
 }
 export interface AuditRecord { actor: Profile; action: string; detail: string; createdAt: string }
 export interface Hit { documentId: string; title: string; chunkIndex: number; score: number; citation: string; excerpt: string }
@@ -52,12 +54,13 @@ export function chunkText(text: string, size = 900, overlap = 120): string[] {
 export function visibleTo(doc: DocRecord, profile: Profile): boolean {
   return profile === 'admin' || doc.owner === profile || doc.sharedWith.includes(profile);
 }
-export function searchDocs(docs: DocRecord[], profile: Profile, query: string, limit = 20): Hit[] {
+export function searchDocs(docs: DocRecord[], profile: Profile, query: string, limit = 20, category = 'All'): Hit[] {
   const terms = query.toLowerCase().split(/[^a-z0-9]+/).filter(t => t.length > 1);
   if (!terms.length) return [];
   const hits: Hit[] = [];
   for (const doc of docs) {
     if (!visibleTo(doc, profile)) continue;
+    if (category !== 'All' && (doc.category || 'Other') !== category) continue;
     doc.chunks.forEach((chunk, i) => {
       const lower = chunk.toLowerCase(); let score = 0;
       for (const t of terms) score += lower.split(t).length - 1;
@@ -71,3 +74,53 @@ export function searchDocs(docs: DocRecord[], profile: Profile, query: string, l
   }
   return hits.sort((a, b) => b.score - a.score).slice(0, limit);
 }
+
+// ---- Categories (all detection runs on-device; user confirms/edits) ----
+export const CATEGORIES: { name: string; emoji: string }[] = [
+  { name: 'Government', emoji: '🏛️' }, { name: 'Medical', emoji: '🏥' },
+  { name: 'Personal', emoji: '👤' }, { name: 'Finance & Banking', emoji: '🏦' },
+  { name: 'Education', emoji: '🎓' }, { name: 'Work & Employment', emoji: '💼' },
+  { name: 'Property & Home', emoji: '🏠' }, { name: 'Travel', emoji: '✈️' },
+  { name: 'Vehicle', emoji: '🚗' }, { name: 'Insurance', emoji: '🛡️' },
+  { name: 'Legal', emoji: '⚖️' }, { name: 'Family', emoji: '👨‍👩‍👧' },
+  { name: 'Other', emoji: '📁' },
+];
+const RULES: [string, string[]][] = [
+  ['Medical', ['medical','hospital','prescription','diagnosis','blood test','lab report','clinic','doctor','vaccination','health record','discharge summary','mri','x-ray']],
+  ['Government', ['emirates id','passport','visa','aadhaar','aadhar','pan card','voter','driving licence','driving license','license','licence','residence permit','uidai','government','birth certificate','national id','iqama']],
+  ['Finance & Banking', ['bank statement','account statement','salary slip','payslip','itr','income tax','loan','credit card','invoice','receipt','hdfc','emirates nbd','investment','mutual fund']],
+  ['Education', ['marksheet','mark sheet','degree','diploma','transcript','school','college','university','certificate course','admit card','exam']],
+  ['Work & Employment', ['offer letter','employment','contract of employment','experience letter','relieving','noc','work permit','appraisal']],
+  ['Property & Home', ['tenancy','ejari','lease','rent','property','title deed','mortgage','utility bill','dewa','electricity bill']],
+  ['Travel', ['boarding pass','flight','itinerary','hotel booking','ticket','pnr','travel insurance']],
+  ['Vehicle', ['vehicle','car registration','mulkiya','traffic fine','salik','rc book']],
+  ['Insurance', ['insurance policy','policy number','premium','claim']],
+  ['Legal', ['agreement','affidavit','court','legal notice','power of attorney','will']],
+  ['Family', ['marriage certificate','family','spouse','child','school report']],
+];
+/** Suggest a category from filename + extracted text. Local keyword match only. */
+export function suggestCategory(sourceName: string, text: string): string {
+  const hay = (sourceName + ' ' + text.slice(0, 4000)).toLowerCase();
+  let best = 'Other'; let bestScore = 0;
+  for (const [cat, words] of RULES) {
+    let score = 0;
+    for (const w of words) if (hay.includes(w)) score += w.includes(' ') ? 3 : 1;
+    if (score > bestScore) { bestScore = score; best = cat; }
+  }
+  return best;
+}
+export function expiryStatus(expiryDate: string | undefined, today = new Date()): 'expired'|'soon'|'ok'|null {
+  if (!expiryDate) return null;
+  const days = Math.floor((new Date(expiryDate + 'T00:00:00').getTime() -
+    new Date(today.toDateString()).getTime()) / 86400000);
+  return days < 0 ? 'expired' : days <= 90 ? 'soon' : 'ok';
+}
+
+export const bytesToB64 = (bytes: Uint8Array): string => toB64(bytes);
+export const b64ToBytes = (b64: string): Uint8Array => fromB64(b64);
+export async function sha256Hex(bytes: Uint8Array): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', bytes as BufferSource);
+  return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+export const formatBytes = (n: number): string =>
+  n < 1024 ? `${n} B` : n < 1048576 ? `${(n/1024).toFixed(1)} KB` : `${(n/1048576).toFixed(1)} MB`;

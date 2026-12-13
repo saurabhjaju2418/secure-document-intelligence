@@ -1,0 +1,44 @@
+# Codemagic CI: cloud Mac for iOS + Linux for Android.
+# Connect repo in Codemagic, add App Store Connect API key + Android keystore
+# in Codemagic UI (never commit secrets). Docs: docs/STORE-LISTING.md
+workflows:
+  android-release:
+    name: Android release AAB
+    max_build_duration: 60
+    environment:
+      android_signing:
+        - upload_keystore   # reference name configured in Codemagic UI
+      node: 22
+      java: 21
+    scripts:
+      - name: Build web + sync
+        script: pip install pillow && python3 scripts/generate-icons.py && cd frontend && npm ci && npm run build && npx cap sync android && npx capacitor-assets generate --android
+      - name: Build AAB
+        script: cd frontend/android && ./gradlew bundleRelease
+    artifacts:
+      - frontend/android/app/build/outputs/**/*.aab
+      - frontend/android/app/build/outputs/**/*.apk
+  ios-release:
+    name: iOS release (TestFlight)
+    max_build_duration: 90
+    integrations:
+      app_store_connect: codemagic   # API key configured in Codemagic UI
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.saurabhjaju.docintelligence
+      node: 22
+      xcode: latest
+    scripts:
+      - name: Build web + sync
+        script: pip3 install pillow && python3 scripts/generate-icons.py && cd frontend && npm ci && npm run build && npx cap sync ios && npx capacitor-assets generate --ios
+      - name: Build IPA
+        script: |
+          cd frontend/ios/App
+          xcode-project build-ipa --project App.xcodeproj --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

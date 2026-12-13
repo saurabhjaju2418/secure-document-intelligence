@@ -6,7 +6,7 @@
 
 **Your documents never leave this device.**
 
-React 19 · TypeScript · pdf.js · mammoth · WebCrypto AES-256-GCM · IndexedDB · PWA
+React 19 · TypeScript · pdf.js · mammoth · WebCrypto AES-256-GCM · IndexedDB · PWA · Capacitor iOS/Android
 
 </div>
 
@@ -31,6 +31,21 @@ app works offline after first load.
 - **Privacy panel in UI:** what is stored where, export/import encrypted backup, delete-all-my-data.
 - **Seeded demo documents are synthetic** and labelled as such (2 shared with viewer profile, 1 admin-only proving local isolation).
 - **PWA:** manifest + service worker (app-shell cache only); installable, offline after first load.
+- **Categories:** 🏛️ Government (Emirates ID, passport, visa, Aadhaar, PAN), 🏥 Medical,
+  👤 Personal, 🏦 Finance & Banking, 🎓 Education, 💼 Work, 🏠 Property/Ejari, ✈️ Travel,
+  🚗 Vehicle, 🛡️ Insurance, ⚖️ Legal, 👨‍👩‍👧 Family, 📁 Other + custom categories.
+  Auto-suggested from filename/text keywords **on-device**; user confirms/edits.
+  Filter chips with counts, search within a category.
+- **Expiry reminders:** optional expiry date per document; expired/expiring-soon list, on-device.
+- **Upload & download original:** original file bytes are stored AES-256-GCM-encrypted
+  in the vault (max 10 MB/file, size shown, warning over 5 MB) and can be downloaded
+  back byte-identical anytime (web download; native share sheet). Encrypted backup
+  export/import also available.
+- **iOS + Android apps (Capacitor 9):** `frontend/android`, `frontend/ios`,
+  app ID `com.saurabhjaju.docintelligence`, version 1.0.0. Android requests
+  **no INTERNET permission** and disables cloud backup of the vault. Store
+  listing, privacy answers, signing + submission steps: [docs/STORE-LISTING.md](docs/STORE-LISTING.md).
+  Privacy policy: [docs/PRIVACY.md](docs/PRIVACY.md) / `/privacy.html`.
 
 ## Run locally
 
@@ -58,7 +73,8 @@ No environment variables. No backend to start.
 ## Tests
 
 `cd frontend && npm test` — AES-GCM/PBKDF2 roundtrip + wrong-passphrase rejection,
-chunking, local-profile ACL search with citations. `npm run build` type-checks and
+chunking, local-profile ACL search with citations, category auto-suggest (UAE/India
+keywords), expiry status, original-file byte-identical roundtrip (SHA-256 compared). `npm run build` type-checks and
 bundles; parsers are lazy-loaded chunks.
 
 ## License

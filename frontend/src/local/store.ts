@@ -92,16 +92,16 @@ export async function storageEstimate(): Promise<string> {
 }
 function seedDocs(): DocRecord[] {
   const now = new Date().toISOString();
-  const mk = (title: string, owner: Profile, sharedWith: Profile[], text: string): DocRecord => ({
+  const mk = (title: string, owner: Profile, sharedWith: Profile[], text: string, category = 'Personal', expiryDate?: string): DocRecord => ({
     id: newId(), title, sourceName: title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.txt',
     contentType: 'text/plain', fileSize: text.length, owner, sharedWith, createdAt: now,
-    chunks: [text], synthetic: true });
+    chunks: [text], synthetic: true, category, expiryDate });
   return [
     mk('Synthetic Demo — Privacy Model', 'editor', ['viewer'],
-      'SYNTHETIC DEMO DOCUMENT. Your documents never leave this device. Files are parsed in the browser, encrypted with AES-256-GCM using a key derived from your passphrase (PBKDF2-HMAC-SHA256, 600000 iterations), and stored only in IndexedDB on this device. Search and citations run locally. There is no document server, no analytics, and no network call carrying document content, filenames, or extracted text.'),
+      'SYNTHETIC DEMO DOCUMENT. Your documents never leave this device. Files are parsed in the browser, encrypted with AES-256-GCM using a key derived from your passphrase (PBKDF2-HMAC-SHA256, 600000 iterations), and stored only in IndexedDB on this device. Search and citations run locally. There is no document server, no analytics, and no network call carrying document content, filenames, or extracted text.', 'Personal'),
     mk('Synthetic Demo — Encryption Notes', 'editor', ['viewer'],
-      'SYNTHETIC DEMO DOCUMENT. Encryption at rest: every document and audit record is AES-256-GCM ciphertext with a fresh 96-bit nonce. The key exists only in memory while unlocked. If the passphrase is forgotten, the data is unrecoverable by design — export an encrypted backup and keep it somewhere safe.'),
+      'SYNTHETIC DEMO DOCUMENT. Encryption at rest: every document and audit record is AES-256-GCM ciphertext with a fresh 96-bit nonce. The key exists only in memory while unlocked. If the passphrase is forgotten, the data is unrecoverable by design — export an encrypted backup and keep it somewhere safe.', 'Finance & Banking'),
     mk('Synthetic Demo — Admin Only', 'admin', [],
-      'SYNTHETIC DEMO DOCUMENT. This admin-only sample proves local profile isolation: the viewer and editor profiles on this device cannot see or search it. Sharing here means local profiles on one device only; true multi-user sharing would require a server, which this app intentionally does not use.'),
+      'SYNTHETIC DEMO DOCUMENT. This admin-only sample proves local profile isolation: the viewer and editor profiles on this device cannot see or search it. Sharing here means local profiles on one device only; true multi-user sharing would require a server, which this app intentionally does not use.', 'Government', new Date(Date.now()+45*86400000).toISOString().slice(0,10)),
   ];
 }
