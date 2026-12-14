@@ -24,4 +24,4 @@ no user accounts, no analytics, no advertising and no tracking.
 - App stores may collect their own install/crash statistics under their
   policies; the app itself sends them no document data.
 
-Contact: via the developer contact shown on the store listing.
+Contact: saurabhjaju2418@gmail.com

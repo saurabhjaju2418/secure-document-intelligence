@@ -10,9 +10,9 @@ Your government, medical, banking and personal documents — organised, searchab
 and encrypted **on your phone only**. Nothing is uploaded, ever.
 
 ## App Store listing copy
-- Name: Doc Intelligence — Private Vault (30 chars: check availability)
-- Subtitle: Documents never leave your phone
-- Keywords: document vault,emirates id,passport,aadhaar,pan,ejari,private,encrypted,offline,expiry reminder
+- Name: VaultFind: Private Doc Vault (30 chars: check availability)
+- Subtitle: PDF Search, Never Uploaded
+- Keywords: document vault,pdf search,private scanner,offline documents,secure folder,passport vault,contract search,no cloud,encrypted vault,ejari,expiry reminder
 - Category: Productivity (secondary: Utilities)
 - Description:
   > Keep your important documents organised and private.
@@ -28,7 +28,7 @@ and encrypted **on your phone only**. Nothing is uploaded, ever.
 - Promotional text: New: smart categories + expiry reminders. Still 100% on-device.
 
 ## Google Play listing copy
-- Title: Doc Intelligence: Private Document Vault
+- Title: VaultFind: Private Doc Vault
 - Short description (80): Government, medical & bank documents — encrypted on your phone, never uploaded.
 - Full description: reuse App Store description above + "Android build requests no INTERNET permission."
 - Category: Productivity · Tags: document manager, privacy, offline
@@ -90,3 +90,7 @@ inside the app sandbox (iOS: app container; Android: app-private storage).
 Ciphertext only, same AES-256-GCM vault as the PWA. Uninstalling deletes it.
 Android Auto Backup is disabled (`allowBackup=false`) so the vault is not
 cloud-backed-up. Moving devices = export encrypted backup, import on new device.
+
+
+Final publishing pack, ASO UAE+India, screenshot plan, costs and exact steps: docs/PUBLISHING-CHECKLIST.md
+Support: saurabhjaju2418@gmail.com · Privacy: https://secure-doc-intelligence-console.netlify.app/privacy.html
