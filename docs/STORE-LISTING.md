@@ -24,8 +24,12 @@ and encrypted **on your phone only**. Nothing is uploaded, ever.
   > • Expiry reminders for IDs, visas, licences, policies
   > • AES-256-GCM encrypted vault, passphrase only you know
   > • Works fully offline. No account. No uploads. No ads. No tracking.
+  > • 20 languages: English by default, switch to your mother tongue anytime
+  >   (Hindi, Marathi, Arabic, Urdu, Bengali, Tamil, Telugu, Kannada,
+  >   Malayalam, Gujarati, Punjabi, Spanish, French, German, Portuguese,
+  >   Russian, Chinese, Japanese, Korean). RTL supported.
   > Forgotten passphrase = data unrecoverable, by design. Export encrypted backups.
-- Promotional text: New: smart categories + expiry reminders. Still 100% on-device.
+- Promotional text: New: 20 languages + smart categories + expiry reminders. Still 100% on-device.
 
 ## Google Play listing copy
 - Title: VaultFind: Private Doc Vault
@@ -94,3 +98,16 @@ cloud-backed-up. Moving devices = export encrypted backup, import on new device.
 
 Final publishing pack, ASO UAE+India, screenshot plan, costs and exact steps: docs/PUBLISHING-CHECKLIST.md
 Support: saurabhjaju2418@gmail.com · Privacy: https://secure-doc-intelligence-console.netlify.app/privacy.html
+
+## Supported languages (in-app i18n, 20)
+Default: **English** on first launch (never auto-switched from device locale).
+User picks their mother tongue in the 🌐 language picker (lock screen +
+workspace header); the choice is saved on-device only. All UI strings —
+vault, categories, search, upload/download, expiry, privacy, errors — are
+translated in bundled locale files; no translation API, works offline.
+RTL layout for Arabic and Urdu.
+Languages: English (default), हिन्दी Hindi, मराठी Marathi, العربية Arabic (RTL), اردو Urdu (RTL), Español, Français, Deutsch, Português, Русский, 简体中文, 日本語, 한국어, বাংলা Bengali, தமிழ் Tamil, తెలుగు Telugu, ಕನ್ನಡ Kannada, മലയാളം Malayalam, ગુજરાતી Gujarati, ਪੰਜਾਬੀ Punjabi.
+Store localization note: submit the English listing first; add localized
+store listings per language in App Store Connect / Play Console using the
+in-app translations as the source. Native-speaker review recommended before
+store submission for each localized listing.

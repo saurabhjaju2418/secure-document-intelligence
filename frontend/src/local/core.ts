@@ -55,7 +55,7 @@ export function visibleTo(doc: DocRecord, profile: Profile): boolean {
   return profile === 'admin' || doc.owner === profile || doc.sharedWith.includes(profile);
 }
 export function searchDocs(docs: DocRecord[], profile: Profile, query: string, limit = 20, category = 'All'): Hit[] {
-  const terms = query.toLowerCase().split(/[^a-z0-9]+/).filter(t => t.length > 1);
+  const terms = query.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(t => t.length > 1);
   if (!terms.length) return [];
   const hits: Hit[] = [];
   for (const doc of docs) {

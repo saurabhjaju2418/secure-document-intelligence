@@ -80,3 +80,18 @@ bundles; parsers are lazy-loaded chunks.
 ## License
 
 MIT. See LICENSE.
+
+## Languages (i18n)
+The app UI is available in **20 languages**: English (default), हिन्दी Hindi, मराठी Marathi, العربية Arabic (RTL), اردو Urdu (RTL), Español, Français, Deutsch, Português, Русский, 简体中文, 日本語, 한국어, বাংলা Bengali, தமிழ் Tamil, తెలుగు Telugu, ಕನ್ನಡ Kannada, മലയാളം Malayalam, ગુજરાતી Gujarati, ਪੰਜਾਬੀ Punjabi.
+**English is the default** on first launch — the app never auto-switches
+from the device locale. Tap the 🌐 picker (lock screen or workspace header)
+to switch to your mother tongue; the choice is saved on this device only.
+Arabic and Urdu render right-to-left. All translations are bundled locale
+JSON files (`frontend/src/i18n/locales/`) — no translation API, no network,
+works offline, document content never leaves the device. Search also works
+with non-Latin scripts (e.g. Hindi, Arabic).
+**Add any language:** copy `frontend/src/i18n/locales/en.json` to
+`<code>.json`, translate the values (keep keys and `{placeholders}`),
+import it in `frontend/src/i18n/index.ts` and add one line each to
+`LOCALES` and `LANGUAGES` (plus `RTL_CODES` if right-to-left). Missing keys
+fall back to English, so partial translations work.

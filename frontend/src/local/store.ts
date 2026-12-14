@@ -45,10 +45,10 @@ export async function createVault(passphrase: string): Promise<CryptoKey> {
   return key;
 }
 export async function unlockVault(passphrase: string): Promise<CryptoKey> {
-  const meta = await getMeta(); if (!meta) throw new Error('No vault on this device yet');
+  const meta = await getMeta(); if (!meta) throw new Error('i18n:errNoVault');
   const key = await deriveKey(passphrase, meta.salt);
   const check = await decryptJSON<string>(key, meta.verifier).catch(() => '');
-  if (check !== VERIFIER_PLAINTEXT) throw new Error('Wrong passphrase — documents stay locked. A forgotten passphrase cannot be recovered.');
+  if (check !== VERIFIER_PLAINTEXT) throw new Error('i18n:errWrongPass');
   return key;
 }
 export async function loadDocs(key: CryptoKey): Promise<DocRecord[]> {
@@ -68,16 +68,16 @@ export const addAudit = async (key: CryptoKey, row: AuditRecord) =>
   put('audit', await encryptJSON(key, newId(), row));
 
 export async function exportBackup(): Promise<BackupFile> {
-  const meta = await getMeta(); if (!meta) throw new Error('No vault to export');
+  const meta = await getMeta(); if (!meta) throw new Error('i18n:errNoVaultExport');
   return { format: 'secure-doc-intelligence-backup', version: 1, exportedAt: new Date().toISOString(),
     meta, documents: await getAll<EncryptedRecord>('documents'), audit: await getAll<EncryptedRecord>('audit') };
 }
 /** Import an encrypted backup: verify its passphrase, then re-encrypt under the current vault key. */
 export async function importBackup(currentKey: CryptoKey, backup: BackupFile, backupPassphrase: string): Promise<number> {
-  if (backup.format !== 'secure-doc-intelligence-backup') throw new Error('Not a Secure Document Intelligence backup file');
+  if (backup.format !== 'secure-doc-intelligence-backup') throw new Error('i18n:errNotBackup');
   const backupKey = await deriveKey(backupPassphrase, backup.meta.salt);
   const check = await decryptJSON<string>(backupKey, backup.meta.verifier).catch(() => '');
-  if (check !== VERIFIER_PLAINTEXT) throw new Error('Wrong backup passphrase');
+  if (check !== VERIFIER_PLAINTEXT) throw new Error('i18n:errWrongBackupPass');
   for (const rec of backup.documents) await saveDoc(currentKey, await decryptJSON<DocRecord>(backupKey, rec));
   for (const rec of backup.audit) await put('audit', await encryptJSON(currentKey, rec.id, await decryptJSON<AuditRecord>(backupKey, rec)));
   return backup.documents.length;
@@ -85,10 +85,10 @@ export async function importBackup(currentKey: CryptoKey, backup: BackupFile, ba
 export async function deleteAllData(): Promise<void> {
   await clearStore('documents'); await clearStore('audit'); await clearStore('meta');
 }
-export async function storageEstimate(): Promise<string> {
+export async function storageEstimateMb(): Promise<number | null> {
   try { const e = await navigator.storage.estimate();
-    return `${((e.usage ?? 0) / 1048576).toFixed(1)} MB used on this device`;
-  } catch { return 'storage estimate unavailable'; }
+    return Math.round(((e.usage ?? 0) / 1048576) * 10) / 10;
+  } catch { return null; }
 }
 function seedDocs(): DocRecord[] {
   const now = new Date().toISOString();

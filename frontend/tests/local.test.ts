@@ -59,3 +59,40 @@ test('original file roundtrip is byte-identical through encrypted vault record',
   assert.deepEqual(restored, original);
   assert.equal(await sha256Hex(restored), await sha256Hex(original));
 });
+
+import { LOCALES, LANGUAGES, makeTranslate, initialLanguage, DEFAULT_LANGUAGE, dirFor, categoryLabel, localizeError } from '../src/i18n/index';
+import enMessages from '../src/i18n/locales/en.json';
+test('i18n: 20 languages, every locale has every English key, placeholders preserved', () => {
+  assert.equal(LANGUAGES.length, 20);
+  const keys = Object.keys(enMessages);
+  for (const { code } of LANGUAGES) {
+    const messages = LOCALES[code] as Record<string, string>;
+    assert.deepEqual(Object.keys(messages).sort(), [...keys].sort(), code);
+    for (const k of keys) {
+      const want = (enMessages as Record<string, string>)[k].match(/\{\w+\}/g) ?? [];
+      const got = messages[k].match(/\{\w+\}/g) ?? [];
+      assert.deepEqual(got.sort(), want.sort(), `${code}:${k}`);
+      assert.ok(messages[k].trim().length > 0, `${code}:${k} empty`);
+    }
+  }
+});
+test('i18n: default English, RTL for Arabic/Urdu, fallback + interpolation + categories + errors', () => {
+  assert.equal(DEFAULT_LANGUAGE, 'en');
+  assert.equal(initialLanguage(), 'en'); // no saved choice in test env -> English, never device locale
+  assert.equal(dirFor('ar'), 'rtl'); assert.equal(dirFor('ur'), 'rtl'); assert.equal(dirFor('hi'), 'ltr');
+  const hi = makeTranslate('hi');
+  assert.notEqual(hi('unlock'), makeTranslate('en')('unlock'));
+  assert.ok(hi('msgImported', { count: 3 }).includes('3'));
+  assert.equal(categoryLabel(hi, 'Government'), LOCALES.hi!.catGovernment);
+  assert.equal(categoryLabel(hi, 'My Custom'), 'My Custom');
+  assert.equal(localizeError(hi, 'i18n:errWrongPass'), LOCALES.hi!.errWrongPass);
+  assert.equal(localizeError(hi, 'boom'), 'boom');
+  // partial locale falls back to English for missing keys
+  assert.ok(makeTranslate('xx' as never)('unlock') === makeTranslate('en')('unlock'));
+});
+test('search works with non-Latin scripts (Hindi/Arabic terms)', () => {
+  const doc: DocRecord = { id: 'h1', title: 'h1', sourceName: 'h1.txt', contentType: 'text/plain',
+    fileSize: 10, owner: 'editor', sharedWith: [], createdAt: '2026-12-14T00:00:00Z',
+    chunks: ['यह मेरा पासपोर्ट दस्तावेज़ है passport'] };
+  assert.equal(searchDocs([doc], 'editor', 'पासपोर्ट').length, 1);
+});

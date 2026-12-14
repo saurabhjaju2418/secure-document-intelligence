@@ -2,7 +2,7 @@
 // PDF via pdf.js, DOCX via mammoth, TXT/MD natively. Parsers load lazily.
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 export async function extractText(file: File): Promise<string> {
-  if (file.size > MAX_FILE_BYTES) throw new Error('File is larger than 10 MB (browser storage limit for this demo)');
+  if (file.size > MAX_FILE_BYTES) throw new Error('i18n:errFileTooLarge');
   const name = file.name.toLowerCase();
   let text = '';
   if (name.endsWith('.txt') || name.endsWith('.md')) {
@@ -23,8 +23,8 @@ export async function extractText(file: File): Promise<string> {
     }
     text = pages.join('\n\n');
   } else {
-    throw new Error('Unsupported file type — use PDF, DOCX, TXT or MD');
+    throw new Error('i18n:errUnsupported');
   }
-  if (!text.trim()) throw new Error('No extractable text found (scanned PDFs need on-device OCR, a later phase)');
+  if (!text.trim()) throw new Error('i18n:errNoText');
   return text;
 }
