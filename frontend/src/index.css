@@ -51,6 +51,35 @@ html[data-platform="android"]{
 /* Web = premium blend */
 html[data-platform="web"]{--vf-radius-card:22px}
 @media (prefers-color-scheme:dark){html[data-platform="web"]{--vf-bg:#0b0f14;--vf-surface:#151d27;--vf-surface-2:#1e293b}}
+/* Theme picker: current = original look above (no data-theme attribute),
+   system = follows prefers-color-scheme (no overrides), dark/day force
+   the same platform tokens regardless of the OS setting. */
+html[data-theme="day"]{color-scheme:light;
+  --vf-bg:#f2f2f7; --vf-surface:#ffffff; --vf-surface-2:#e9e9ee;
+  --vf-text:#111318; --vf-secondary:#5b6472; --vf-separator:rgba(60,60,67,.18);
+  --vf-primary:#007a4d; --vf-on-primary:#ffffff; --vf-primary-container:#c8f2dd;
+  --vf-on-primary-container:#003b24; --vf-error:#b3261e; --vf-error-container:#f9dedc;
+  --vf-warning-container:#fff1c2; --vf-on-warning:#5c4300;
+  --vf-shadow:0 8px 30px rgba(16,24,40,.08)}
+html[data-theme="dark"]{color-scheme:dark;
+  --vf-bg:#000000; --vf-surface:#1c1c1e; --vf-surface-2:#2c2c2e;
+  --vf-text:#f5f5f7; --vf-secondary:#a7adb8; --vf-separator:rgba(84,84,88,.45);
+  --vf-primary:#30d158; --vf-on-primary:#00330f; --vf-primary-container:#0b3d22;
+  --vf-on-primary-container:#a9f0c2; --vf-error:#ffb4ab; --vf-error-container:#5c1a16;
+  --vf-warning-container:#4a3800; --vf-on-warning:#ffe08a;
+  --vf-shadow:0 10px 34px rgba(0,0,0,.45)}
+html[data-platform="android"][data-theme="day"]{
+  --vf-bg:#f4fbf6; --vf-surface:#ffffff; --vf-surface-2:#e6f2ea;
+  --vf-text:#171d19; --vf-secondary:#404943; --vf-separator:#c0c9c1;
+  --vf-primary:#006c4c; --vf-on-primary:#ffffff; --vf-primary-container:#8ff8c8;
+  --vf-on-primary-container:#002114; --vf-shadow:none}
+html[data-platform="android"][data-theme="dark"]{
+  --vf-bg:#0e1511; --vf-surface:#171d19; --vf-surface-2:#242c26;
+  --vf-text:#dee4dd; --vf-secondary:#bfc9c0; --vf-separator:#404943;
+  --vf-primary:#54db9f; --vf-on-primary:#003824; --vf-primary-container:#005138;
+  --vf-on-primary-container:#8ff8c8; --vf-shadow:none}
+html[data-platform="web"][data-theme="day"]{--vf-bg:#f2f2f7;--vf-surface:#ffffff;--vf-surface-2:#e9e9ee}
+html[data-platform="web"][data-theme="dark"]{--vf-bg:#0b0f14;--vf-surface:#151d27;--vf-surface-2:#1e293b}
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}

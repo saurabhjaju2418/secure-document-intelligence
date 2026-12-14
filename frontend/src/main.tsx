@@ -3,7 +3,9 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import './index.css';
 import { designPlatform, initNative, isNativeApp } from './native';
+import { applyTheme, initialTheme } from './theme';
 document.documentElement.dataset.platform = designPlatform();
+applyTheme(initialTheme()); // saved theme before first paint, no flash
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>);
 // PWA: cache the static app shell so it works offline after first load.
 // The service worker only ever handles same-origin app files — documents

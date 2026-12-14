@@ -8,6 +8,7 @@ import { downloadOriginal } from './native';
 import { applyLanguage, categoryLabel, initialLanguage, LANGUAGES, localizeError,
   makeTranslate, saveLanguage } from './i18n';
 import BasketballUpload from './BasketballUpload';
+import { applyTheme, initialTheme, saveTheme, THEME_CHOICES, type ThemeChoice } from './theme';
 import { DEADLINE_TYPES, deadlineBoard, detectDeadlineType, needsAlert, type DeadlineType } from './local/deadlines';
 import type { MessageKey } from './i18n';
 const DT_KEYS: Record<DeadlineType, MessageKey> = { visa:'dtVisa', emiratesId:'dtEmiratesId', passport:'dtPassport', ejari:'dtEjari', insurance:'dtInsurance', drivingLicence:'dtDrivingLicence', other:'dtOther' };
@@ -31,6 +32,19 @@ export default function App() {
       <select aria-label={t('language')} className="vf-select"
         value={lang} onChange={e => setLang(e.target.value)}>
         {LANGUAGES.map(l => <option key={l.code} value={l.code}>{l.nativeName}</option>)}
+      </select>
+    </label>);
+  // Theme: Current (original) / System / Dark / Day, saved on this device.
+  const [theme, setTheme] = useState<ThemeChoice>(() => initialTheme());
+  useEffect(() => { applyTheme(theme); saveTheme(theme); }, [theme]);
+  const THEME_KEYS = { current: 'themeCurrent', system: 'themeSystem', dark: 'themeDark', day: 'themeDay' } as const;
+  const themePicker = (
+    <label className="flex items-center gap-2 text-sm text-slate-300">
+      <span aria-hidden="true">🎨</span>
+      <span className="sr-only">{t('theme')}</span>
+      <select aria-label={t('theme')} className="vf-select"
+        value={theme} onChange={e => setTheme(e.target.value as ThemeChoice)}>
+        {THEME_CHOICES.map(c => <option key={c} value={c}>{t(THEME_KEYS[c])}</option>)}
       </select>
     </label>);
 
@@ -139,7 +153,7 @@ export default function App() {
 
   if (!key) return (
     <main className="vf-lock"><div className="vf-lock-card">
-      <div className="flex justify-end">{languagePicker}</div>
+      <div className="flex flex-wrap justify-end gap-2">{themePicker}{languagePicker}</div>
       <div className="vf-lock-mark" aria-hidden="true">🔐</div><h1 className="vf-large-title">{t('appTitle')}</h1>
       <p className="vf-tagline">{t('tagline')}</p>
       <p className="vf-secondary">{t('intro')}</p>
@@ -173,6 +187,7 @@ export default function App() {
       <header className="vf-header">
         <h1 className="vf-title">🔐 {t('workspace')}</h1>
         <span className="vf-status-pill">● {t('onDeviceOnly')} · {storage}</span>
+        {themePicker}
         {languagePicker}
         <button className={ghost} onClick={lock}>{t('lock')}</button>
       </header>

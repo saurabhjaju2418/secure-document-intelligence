@@ -107,3 +107,16 @@ test('deadline vault: 90/30/7 alert windows, type detect, family board order', (
   const board=deadlineBoard([mk('wife','2027-03-01','Wife'),mk('me','2026-12-20','Me')],new Date('2026-12-14T00:00:00'));
   assert.equal(board[0].doc.familyMember,'Me'); assert.equal(board[0].level,'d7'); assert.equal(board[0].doneCount,1);
 });
+
+import { THEME_CHOICES, DEFAULT_THEME, initialTheme, isThemeChoice } from '../src/theme';
+test('theme: Current/System/Dark/Day options, default Current (original), labels in all 20 languages', () => {
+  assert.deepEqual(THEME_CHOICES, ['current', 'system', 'dark', 'day']);
+  assert.equal(DEFAULT_THEME, 'current');
+  assert.equal(initialTheme(), 'current'); // no saved choice in test env
+  assert.ok(isThemeChoice('day') && !isThemeChoice('neon'));
+  for (const { code } of LANGUAGES) {
+    const m = LOCALES[code] as Record<string, string>;
+    for (const k of ['theme', 'themeCurrent', 'themeSystem', 'themeDark', 'themeDay'])
+      assert.ok(m[k]?.trim().length > 0, `${code}:${k}`);
+  }
+});
