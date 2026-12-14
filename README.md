@@ -86,6 +86,14 @@ bundles; parsers are lazy-loaded chunks.
 
 MIT. See LICENSE.
 
+## Platform-adaptive design
+VaultFind feels native on each platform from one codebase: **Apple HIG on iOS**
+(system font, grouped background, glass header/tab bar, 44pt targets),
+**Material 3 on Android** (color roles, tonal surfaces, full-radius buttons,
+48dp targets, NavigationBar), and a premium responsive web layout. Light and
+dark follow the system; RTL, reduced motion and large text are respected.
+Design only — documents still never leave the device.
+
 ## Languages (i18n)
 The app UI is available in **20 languages**: English (default), हिन्दी Hindi, मराठी Marathi, العربية Arabic (RTL), اردو Urdu (RTL), Español, Français, Deutsch, Português, Русский, 简体中文, 日本語, 한국어, বাংলা Bengali, தமிழ் Tamil, తెలుగు Telugu, ಕನ್ನಡ Kannada, മലയാളം Malayalam, ગુજરાતી Gujarati, ਪੰਜਾਬੀ Punjabi.
 **English is the default** on first launch — the app never auto-switches

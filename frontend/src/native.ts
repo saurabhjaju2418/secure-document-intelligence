@@ -20,6 +20,16 @@ export async function initNative(): Promise<void> {
 
 export const isNativeApp = (): boolean => Capacitor.isNativePlatform();
 
+/** Design platform: Apple HIG on iOS, Material 3 on Android, premium web. */
+export const designPlatform = (): 'ios' | 'android' | 'web' => {
+  const native = Capacitor.getPlatform();
+  if (native === 'ios' || native === 'android') return native;
+  const ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/.test(ua)) return 'ios';
+  if (/Android/.test(ua)) return 'android';
+  return 'web';
+};
+
 /** Download/export the ORIGINAL file. Native: write to cache + share sheet
  *  (user chooses Files/Drive/etc). Web: anchor download. No network. */
 export async function downloadOriginal(sourceName: string, mime: string, bytes: Uint8Array): Promise<void> {

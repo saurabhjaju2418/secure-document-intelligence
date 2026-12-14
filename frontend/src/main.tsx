@@ -2,7 +2,8 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import './index.css';
-import { initNative, isNativeApp } from './native';
+import { designPlatform, initNative, isNativeApp } from './native';
+document.documentElement.dataset.platform = designPlatform();
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>);
 // PWA: cache the static app shell so it works offline after first load.
 // The service worker only ever handles same-origin app files — documents

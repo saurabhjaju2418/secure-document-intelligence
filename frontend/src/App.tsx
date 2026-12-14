@@ -10,10 +10,10 @@ import { applyLanguage, categoryLabel, initialLanguage, LANGUAGES, localizeError
 import BasketballUpload from './BasketballUpload';
 
 const PROFILE_KEYS = { admin: 'profileAdmin', editor: 'profileEditor', viewer: 'profileViewer' } as const;
-const btn = 'bg-emerald-500 hover:bg-emerald-400 text-black font-semibold rounded-lg px-5 py-2 disabled:opacity-50';
-const ghost = 'bg-slate-800 hover:bg-slate-700 rounded-lg px-4 py-2 text-sm';
-const card = 'bg-slate-900 border border-slate-700 rounded-xl p-5 mt-6';
-const input = 'w-full bg-slate-800 rounded-lg px-3 py-2 mt-3';
+const btn = 'vf-btn vf-btn-primary';
+const ghost = 'vf-btn vf-btn-tonal';
+const card = 'vf-card';
+const input = 'vf-input';
 
 export default function App() {
   // Default English; user picks mother tongue, choice saved on this device.
@@ -24,7 +24,7 @@ export default function App() {
     <label className="flex items-center gap-2 text-sm text-slate-300">
       <span aria-hidden="true">🌐</span>
       <span className="sr-only">{t('language')}</span>
-      <select aria-label={t('language')} className="bg-slate-800 rounded-lg px-3 py-2"
+      <select aria-label={t('language')} className="vf-select"
         value={lang} onChange={e => setLang(e.target.value)}>
         {LANGUAGES.map(l => <option key={l.code} value={l.code}>{l.nativeName}</option>)}
       </select>
@@ -123,13 +123,13 @@ export default function App() {
   }
 
   if (!key) return (
-    <main className="min-h-screen grid place-items-center p-6"><div className="max-w-md w-full bg-slate-900 border border-slate-700 rounded-2xl p-8">
+    <main className="vf-lock"><div className="vf-lock-card">
       <div className="flex justify-end">{languagePicker}</div>
-      <h1 className="text-3xl font-bold mt-2">🔐 {t('appTitle')}</h1>
-      <p className="text-emerald-300 font-semibold mt-3">{t('tagline')}</p>
-      <p className="text-slate-400 mt-2 text-sm">{t('intro')}</p>
-      {err && <p className="bg-red-950 border border-red-800 rounded-lg p-3 mt-4 text-sm">{err}</p>}
-      {msg && <p className="bg-emerald-950 border border-emerald-800 rounded-lg p-3 mt-4 text-sm">{msg}</p>}
+      <div className="vf-lock-mark" aria-hidden="true">🔐</div><h1 className="vf-large-title">{t('appTitle')}</h1>
+      <p className="vf-tagline">{t('tagline')}</p>
+      <p className="vf-secondary">{t('intro')}</p>
+      {err && <p className="vf-alert vf-alert-error" role="alert">{err}</p>}
+      {msg && <p className="vf-alert vf-alert-ok" role="status">{msg}</p>}
       {hasVault === null ? <p className="text-slate-400 mt-6">{t('checking')}</p> : <>
         <input type="password" className={input} placeholder={hasVault ? t('passPlaceholder') : t('createPassPlaceholder')}
           value={pass} onChange={e => setPass(e.target.value)} autoComplete={hasVault ? 'current-password' : 'new-password'} />
@@ -155,24 +155,24 @@ export default function App() {
   const storage = storageMb === null ? t('storageUnavailable')
     : t('storageUsed', { mb: storageMb.toLocaleString(lang) });
   return (
-    <main className="max-w-5xl mx-auto p-6">
-      <header className="flex flex-wrap gap-3 items-center justify-between">
-        <h1 className="text-2xl font-bold">🔐 {t('workspace')}</h1>
-        <span className="text-emerald-300 text-sm font-semibold">{t('onDeviceOnly')} · {storage}</span>
+    <main className="vf-shell" id="vault">
+      <header className="vf-header">
+        <h1 className="vf-title">🔐 {t('workspace')}</h1>
+        <span className="vf-status-pill">● {t('onDeviceOnly')} · {storage}</span>
         {languagePicker}
         <button className={ghost} onClick={lock}>{t('lock')}</button>
       </header>
       <div className="flex flex-wrap gap-2 mt-4">
         {(Object.keys(PROFILE_KEYS) as Profile[]).map(p => <button key={p} onClick={() => { setProfile(p); setHits([]); }}
-          className={`rounded-lg px-4 py-2 text-sm ${profile === p ? 'bg-emerald-500 text-black font-semibold' : 'bg-slate-800'}`}>{t(PROFILE_KEYS[p])}</button>)}
+          className={`vf-segment ${profile === p ? 'vf-segment-on' : ''}`} aria-pressed={profile === p}>{t(PROFILE_KEYS[p])}</button>)}
       </div>
       <p className="text-xs text-slate-500 mt-2">{t('profilesNote')}</p>
-      {err && <p className="bg-red-950 border border-red-800 rounded-lg p-3 mt-4 text-sm">{err}</p>}
-      {msg && <p className="bg-emerald-950 border border-emerald-800 rounded-lg p-3 mt-4 text-sm">{msg}</p>}
+      {err && <p className="vf-alert vf-alert-error" role="alert">{err}</p>}
+      {msg && <p className="vf-alert vf-alert-ok" role="status">{msg}</p>}
 
       <div className="flex flex-wrap gap-2 mt-5">
         {chips.map(c => <button key={c} onClick={() => { setCatFilter(c); setHits([]); }}
-          className={`rounded-full px-3 py-1.5 text-sm ${catFilter === c ? 'bg-emerald-500 text-black font-semibold' : 'bg-slate-800'}`}>
+          className={`vf-chip ${catFilter === c ? 'vf-chip-on' : ''}`} aria-pressed={catFilter === c}>
           {CATEGORIES.find(k => k.name === c)?.emoji ?? '📁'} {c === 'All' ? t('all') : categoryLabel(t, c)} ({countFor(c).toLocaleString(lang)})</button>)}
       </div>
       {reminders.length > 0 && <section className="bg-amber-950 border border-amber-800 rounded-xl p-4 mt-4">
@@ -181,10 +181,10 @@ export default function App() {
           {expiryStatus(d.expiryDate) === 'expired' ? t('expired') : t('expiringSoon')}: <b>{d.title}</b>
           {' '}({categoryLabel(t, d.category || 'Other')}) — {d.expiryDate ? fmtDate(d.expiryDate) : ''}</p>)}
       </section>}
-      <section className={card}><h2 className="font-bold text-lg">{t('searchTitle')}
+      <section className={card} id="search"><h2 className="vf-section-title">{t('searchTitle')}
         {catFilter !== 'All' ? `, ${t('searchIn', { category: categoryLabel(t, catFilter) })}` : ''}</h2>
         <div className="flex gap-2 mt-3">
-          <input className="flex-1 bg-slate-800 rounded-lg px-3 py-2" value={q} onChange={e => setQ(e.target.value)}
+          <input className="vf-input vf-search-input" value={q} onChange={e => setQ(e.target.value)}
             placeholder={t('searchPlaceholder')} />
           <button className={btn} disabled={busy} onClick={() => act(async () => {
             setHits(searchDocs(docs, profile, q, 20, catFilter)); await log('SEARCH', `Local search: ${q}`); })}>{t('search')}</button>
@@ -194,19 +194,19 @@ export default function App() {
           <p className="text-slate-300 text-sm mt-1">{h.excerpt}</p></div>)}
       </section>
 
-      {profile !== 'viewer' && <section className={card}><h2 className="font-bold text-lg">{t('uploadTitle')}</h2>
+      {profile !== 'viewer' && <section className={card} id="upload"><h2 className="vf-section-title">{t('uploadTitle')}</h2>
         <input className={input} placeholder={t('titleOptional')} value={title} onChange={e => setTitle(e.target.value)} />
         <div className="flex flex-wrap gap-2 mt-3 items-center">
           <label className="text-sm text-slate-400">{t('category')}</label>
-          <select className="bg-slate-800 rounded-lg px-3 py-2" value={catChoice} onChange={e => setCatChoice(e.target.value)}>
+          <select className="vf-select" value={catChoice} onChange={e => setCatChoice(e.target.value)}>
             <option value="Auto-detect">{t('autoDetect')}</option>
             {CATEGORIES.map(c => <option key={c.name} value={c.name}>{c.emoji} {categoryLabel(t, c.name)}</option>)}
             <option value="__custom">{t('customCategory')}</option>
           </select>
-          {catChoice === '__custom' && <input className="bg-slate-800 rounded-lg px-3 py-2" placeholder={t('customCategoryName')}
+          {catChoice === '__custom' && <input className="vf-select" placeholder={t('customCategoryName')}
             value={customCat} onChange={e => setCustomCat(e.target.value)} />}
           <label className="text-sm text-slate-400">{t('expiryOptional')}</label>
-          <input type="date" className="bg-slate-800 rounded-lg px-3 py-2" value={expiry} onChange={e => setExpiry(e.target.value)} />
+          <input type="date" className="vf-select" value={expiry} onChange={e => setExpiry(e.target.value)} />
         </div>
         <p className="text-xs text-slate-500 mt-1">{t('autoDetectNote')}</p>
         <BasketballUpload t={t} lang={lang} busy={busy} onFile={handleFile} />
@@ -215,11 +215,11 @@ export default function App() {
           onClick={() => act(async () => { await addDocument((title || t('pastedNote')) + '.txt', 'text/plain', text.length, text, new TextEncoder().encode(text)); setText(''); })}>{t('saveText')}</button>
       </section>}
 
-      <section className="mt-6"><h2 className="font-bold text-lg">
+      <section className="vf-docs" id="documents"><h2 className="vf-section-title">
         {t('docsTitle', { count: visible.length.toLocaleString(lang), profile })}</h2>
-        {visible.map(d => <div key={d.id} className="bg-slate-900 border border-slate-700 rounded-xl p-4 mt-3">
+        {visible.map(d => <article key={d.id} className="vf-doc">
           <div className="flex flex-wrap justify-between gap-2"><b>{d.title}</b>
-            <span className="text-xs bg-slate-800 rounded px-2 py-1">{CATEGORIES.find(k => k.name === (d.category || 'Other'))?.emoji ?? '📁'} {categoryLabel(t, d.category || 'Other')}
+            <span className="vf-badge">{CATEGORIES.find(k => k.name === (d.category || 'Other'))?.emoji ?? '📁'} {categoryLabel(t, d.category || 'Other')}
               {d.expiryDate ? ` · ${t('expires', { date: fmtDate(d.expiryDate) })}${expiryStatus(d.expiryDate) === 'expired' ? ' 🔴' : expiryStatus(d.expiryDate) === 'soon' ? ' 🟠' : ''}` : ''}
               {d.synthetic ? ` · ${t('syntheticDemo')}` : ''} · {t('owner', { owner: d.owner })}</span></div>
           <p className="text-slate-400 text-sm">{d.sourceName} · {formatBytes(d.fileSize)} · {t('encryptedChunks', { count: d.chunks.length.toLocaleString(lang) })}
@@ -229,14 +229,14 @@ export default function App() {
               {t('downloadOriginal', { size: formatBytes(d.fileSize) })}</button>
           </div>
           {profile !== 'viewer' && (d.owner === profile || profile === 'admin') && <div className="flex flex-wrap gap-2 mt-2 items-center">
-            <select className="bg-slate-800 rounded-lg px-2 py-2 text-sm" value={d.category || 'Other'} disabled={busy}
+            <select className="vf-select vf-select-sm" value={d.category || 'Other'} disabled={busy}
               onChange={e => { const v = e.target.value; void act(async () => {
                 const cat = v === '__custom' ? (window.prompt(t('customCatPrompt')) || d.category || 'Other') : v;
                 await saveDoc(key, { ...d, category: cat }); await log('CATEGORY_CHANGED', `${d.title} → ${cat}`); }); }}>
               {[...CATEGORIES.map(c => c.name), ...customCats].map(c => <option key={c} value={c}>{categoryLabel(t, c)}</option>)}
               <option value="__custom">{t('custom')}</option>
             </select>
-            <input type="date" className="bg-slate-800 rounded-lg px-2 py-2 text-sm" value={d.expiryDate || ''} disabled={busy}
+            <input type="date" className="vf-select vf-select-sm" value={d.expiryDate || ''} disabled={busy}
               onChange={e => { const v = e.target.value; void act(async () => {
                 await saveDoc(key, { ...d, expiryDate: v || undefined }); }); }} />
             <button className={ghost} disabled={busy} onClick={() => act(async () => {
@@ -244,13 +244,13 @@ export default function App() {
               await saveDoc(key, { ...d, sharedWith: shared });
               await log('DOCUMENT_SHARED_LOCAL', `${d.title} → viewer profile (this device only)`); })}>
               {d.sharedWith.includes('viewer') ? t('unshareViewer') : t('shareViewer')}</button>
-            <button className="bg-red-900 hover:bg-red-800 rounded-lg px-4 py-2 text-sm" disabled={busy}
+            <button className="vf-btn vf-btn-danger" disabled={busy}
               onClick={() => act(async () => { await deleteDoc(d.id); await log('DOCUMENT_DELETED', d.title); })}>{t('delete')}</button>
           </div>}
-        </div>)}
+        </article>)}
       </section>
 
-      <section className={card}><h2 className="font-bold text-lg">{t('privacyTitle')}</h2>
+      <section className={card} id="privacy"><h2 className="vf-section-title">{t('privacyTitle')}</h2>
         <ul className="text-sm text-slate-300 mt-2 space-y-1 list-disc ps-5">
           <li>{t('privacy1')}</li><li>{t('privacy2')}</li><li>{t('privacy3')}</li>
           <li>{t('privacy4')}</li><li>{t('privacy5')}</li>
@@ -260,7 +260,7 @@ export default function App() {
           <button className={ghost} disabled={busy} onClick={() => importRef.current?.click()}>{t('importBackup')}</button>
           <input ref={importRef} type="file" accept=".json,application/json" className="hidden"
             onChange={e => { const f = e.target.files?.[0]; if (f) void doImport(f); e.target.value = ''; }} />
-          <button className="bg-red-900 hover:bg-red-800 rounded-lg px-4 py-2 text-sm" disabled={busy} onClick={doDeleteAll}>{t('deleteAll')}</button>
+          <button className="vf-btn vf-btn-danger" disabled={busy} onClick={doDeleteAll}>{t('deleteAll')}</button>
         </div>
       </section>
 
@@ -268,6 +268,12 @@ export default function App() {
         {audit.slice(0, 30).map((a, i) => <p key={i} className="text-sm text-slate-300 border-t border-slate-800 py-2">
           {new Date(a.createdAt).toLocaleString(lang)} · {a.actor} · {a.action} · {a.detail}</p>)}
       </section>
-      <p className="text-xs text-slate-500 mt-6">{t('footerNote')}</p>
+      <nav className="vf-bottom-nav" aria-label="VaultFind">
+        <a href="#vault">🔐<span>{t('workspace')}</span></a>
+        <a href="#search">🔎<span>{t('search')}</span></a>
+        <a href="#upload">＋<span>{t('uploadTitle')}</span></a>
+        <a href="#privacy">🛡️<span>{t('privacyTitle')}</span></a>
+      </nav>
+      <p className="vf-footer">{t('footerNote')}</p>
     </main>);
 }
