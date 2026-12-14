@@ -8,6 +8,10 @@ import { downloadOriginal } from './native';
 import { applyLanguage, categoryLabel, initialLanguage, LANGUAGES, localizeError,
   makeTranslate, saveLanguage } from './i18n';
 import BasketballUpload from './BasketballUpload';
+import { DEADLINE_TYPES, deadlineBoard, detectDeadlineType, needsAlert, type DeadlineType } from './local/deadlines';
+import type { MessageKey } from './i18n';
+const DT_KEYS: Record<DeadlineType, MessageKey> = { visa:'dtVisa', emiratesId:'dtEmiratesId', passport:'dtPassport', ejari:'dtEjari', insurance:'dtInsurance', drivingLicence:'dtDrivingLicence', other:'dtOther' };
+const ALERT_KEYS = { expired:'alertExpired', d7:'alert7', d30:'alert30', d90:'alert90', ok:'alertOk' } as const;
 
 const PROFILE_KEYS = { admin: 'profileAdmin', editor: 'profileEditor', viewer: 'profileViewer' } as const;
 const btn = 'vf-btn vf-btn-primary';
@@ -41,7 +45,7 @@ export default function App() {
   const [storageMb, setStorageMb] = useState<number | null>(null);
   const [catFilter, setCatFilter] = useState('All');
   const [catChoice, setCatChoice] = useState('Auto-detect'); const [customCat, setCustomCat] = useState('');
-  const [expiry, setExpiry] = useState('');
+  const [expiry, setExpiry] = useState(''); const [deadlineType, setDeadlineType] = useState('auto'); const [familyMember, setFamilyMember] = useState('');
   const importRef = useRef<HTMLInputElement>(null);
   const showErr = (e: unknown) => setErr(localizeError(t, e instanceof Error ? e.message : String(e)));
 
@@ -79,9 +83,10 @@ export default function App() {
     const doc: DocRecord = { id: newId(), title: title.trim() || sourceName.replace(/\.[^.]+$/, ''),
       sourceName, contentType, fileSize, owner: profile, sharedWith: [],
       createdAt: new Date().toISOString(), chunks: chunkText(fullText), category,
-      expiryDate: expiry || undefined, originalB64: original ? bytesToB64(original) : undefined };
+      expiryDate: expiry || undefined, familyMember: familyMember.trim() || undefined,
+      deadlineType: expiry ? (deadlineType === 'auto' ? detectDeadlineType(sourceName, fullText) : deadlineType) : undefined, originalB64: original ? bytesToB64(original) : undefined };
     await saveDoc(key, doc); await log('DOCUMENT_CREATED', `${doc.title} (${doc.chunks.length} encrypted chunks, on-device)`);
-    setTitle(''); setExpiry('');
+    setTitle(''); setExpiry(''); setFamilyMember('');
     setMsg(t('msgSaved', { title: doc.title, category: categoryLabel(t, category) }));
   }
   async function handleFile(file: File): Promise<boolean> {
@@ -149,8 +154,7 @@ export default function App() {
     : allVisible.filter(d => (d.category || 'Other') === c).length;
   const visible = catFilter === 'All' ? allVisible
     : allVisible.filter(d => (d.category || 'Other') === catFilter);
-  const reminders = allVisible.filter(d => expiryStatus(d.expiryDate) === 'expired' || expiryStatus(d.expiryDate) === 'soon')
-    .sort((a, b) => (a.expiryDate || '').localeCompare(b.expiryDate || ''));
+  const board = deadlineBoard(allVisible); const alerts = board.filter(needsAlert);
   const fmtDate = (iso: string) => new Date(iso + 'T00:00:00').toLocaleDateString(lang);
   const storage = storageMb === null ? t('storageUnavailable')
     : t('storageUsed', { mb: storageMb.toLocaleString(lang) });
@@ -175,12 +179,32 @@ export default function App() {
           className={`vf-chip ${catFilter === c ? 'vf-chip-on' : ''}`} aria-pressed={catFilter === c}>
           {CATEGORIES.find(k => k.name === c)?.emoji ?? '📁'} {c === 'All' ? t('all') : categoryLabel(t, c)} ({countFor(c).toLocaleString(lang)})</button>)}
       </div>
-      {reminders.length > 0 && <section className="bg-amber-950 border border-amber-800 rounded-xl p-4 mt-4">
-        <h2 className="font-bold">{t('expiryReminders')}</h2>
-        {reminders.map(d => <p key={d.id} className="text-sm mt-1">
-          {expiryStatus(d.expiryDate) === 'expired' ? t('expired') : t('expiringSoon')}: <b>{d.title}</b>
-          {' '}({categoryLabel(t, d.category || 'Other')}) — {d.expiryDate ? fmtDate(d.expiryDate) : ''}</p>)}
-      </section>}
+      <section className={card} id="deadlines"><h2 className="vf-section-title">{t('deadlineTitle')}</h2>
+        <p className="text-xs text-slate-500 mt-1">{t('deadlineNote')}</p>
+        {board.length === 0 ? <p className="text-sm text-slate-400 mt-2">{t('noDeadlines')}</p> :
+          board.map(info => <div key={info.doc.id} className="border-t border-slate-800 py-3">
+            <div className="flex flex-wrap justify-between gap-2">
+              <b>{t(DT_KEYS[info.type])} — {info.doc.title}{info.doc.familyMember ? ` · 👨‍👩‍👧 ${info.doc.familyMember}` : ''}</b>
+              <span className="vf-badge">{t(ALERT_KEYS[info.level])} · {info.daysLeft < 0
+                ? t('daysOverdue', { days: Math.abs(info.daysLeft).toLocaleString(lang) })
+                : info.daysLeft === 0 ? t('expiresToday')
+                : t('daysLeft', { days: info.daysLeft.toLocaleString(lang) })} · {fmtDate(info.doc.expiryDate!)}</span>
+            </div>
+            {info.level !== 'ok' && <div className="mt-2">
+              <p className="text-sm font-semibold">{t('renewalChecklist')} · {t('checklistProgress', { done: info.doneCount.toLocaleString(lang), total: info.checklist.length.toLocaleString(lang) })}</p>
+              <div className="flex flex-wrap gap-2 mt-1">{info.checklist.map(item => {
+                const done = info.doc.checklistDone?.includes(item);
+                return <button key={item} disabled={busy || profile === 'viewer'} aria-pressed={!!done}
+                  className={`vf-chip ${done ? 'vf-chip-on' : ''}`}
+                  onClick={() => act(async () => { const next = done
+                    ? (info.doc.checklistDone || []).filter(c => c !== item)
+                    : [...(info.doc.checklistDone || []), item];
+                    await saveDoc(key, { ...info.doc, checklistDone: next }); })}>
+                  {done ? '✅' : '⬜'} {t(('chk_' + item) as MessageKey)}</button>; })}
+              </div></div>}
+          </div>)}
+        {alerts.length > 0 && <p className="text-xs text-amber-300 mt-2">{alerts.length.toLocaleString(lang)} ⚠️</p>}
+      </section>
       <section className={card} id="search"><h2 className="vf-section-title">{t('searchTitle')}
         {catFilter !== 'All' ? `, ${t('searchIn', { category: categoryLabel(t, catFilter) })}` : ''}</h2>
         <div className="flex gap-2 mt-3">
@@ -207,6 +231,13 @@ export default function App() {
             value={customCat} onChange={e => setCustomCat(e.target.value)} />}
           <label className="text-sm text-slate-400">{t('expiryOptional')}</label>
           <input type="date" className="vf-select" value={expiry} onChange={e => setExpiry(e.target.value)} />
+          <label className="text-sm text-slate-400">{t('deadlineType')}</label>
+          <select className="vf-select" value={deadlineType} onChange={e => setDeadlineType(e.target.value)}>
+            <option value="auto">{t('autoDetect')}</option>
+            {DEADLINE_TYPES.map(dt => <option key={dt} value={dt}>{t(DT_KEYS[dt])}</option>)}
+          </select>
+          <label className="text-sm text-slate-400">{t('familyMember')}</label>
+          <input className="vf-select" placeholder={t('familyMemberPh')} value={familyMember} onChange={e => setFamilyMember(e.target.value)} />
         </div>
         <p className="text-xs text-slate-500 mt-1">{t('autoDetectNote')}</p>
         <BasketballUpload t={t} lang={lang} busy={busy} onFile={handleFile} />
@@ -270,6 +301,7 @@ export default function App() {
       </section>
       <nav className="vf-bottom-nav" aria-label="VaultFind">
         <a href="#vault">🔐<span>{t('workspace')}</span></a>
+        <a href="#deadlines">⏰<span>{t('deadlineTitle')}</span></a>
         <a href="#search">🔎<span>{t('search')}</span></a>
         <a href="#upload">＋<span>{t('uploadTitle')}</span></a>
         <a href="#privacy">🛡️<span>{t('privacyTitle')}</span></a>

@@ -96,3 +96,14 @@ test('search works with non-Latin scripts (Hindi/Arabic terms)', () => {
     chunks: ['यह मेरा पासपोर्ट दस्तावेज़ है passport'] };
   assert.equal(searchDocs([doc], 'editor', 'पासपोर्ट').length, 1);
 });
+
+import { alertLevel, deadlineBoard, detectDeadlineType } from '../src/local/deadlines';
+test('deadline vault: 90/30/7 alert windows, type detect, family board order', () => {
+  assert.equal(alertLevel(-1),'expired'); assert.equal(alertLevel(7),'d7');
+  assert.equal(alertLevel(30),'d30'); assert.equal(alertLevel(90),'d90'); assert.equal(alertLevel(91),'ok');
+  assert.equal(detectDeadlineType('ejari-2026.pdf'),'ejari');
+  assert.equal(detectDeadlineType('scan.pdf','Emirates ID card'),'emiratesId');
+  const mk=(id:string,expiryDate:string,familyMember:string):DocRecord=>({id,title:id,sourceName:id+'.pdf',contentType:'application/pdf',fileSize:1,owner:'editor',sharedWith:[],createdAt:'2026-12-14T00:00:00Z',chunks:['visa'],expiryDate,familyMember,deadlineType:'visa',checklistDone:['photo']});
+  const board=deadlineBoard([mk('wife','2027-03-01','Wife'),mk('me','2026-12-20','Me')],new Date('2026-12-14T00:00:00'));
+  assert.equal(board[0].doc.familyMember,'Me'); assert.equal(board[0].level,'d7'); assert.equal(board[0].doneCount,1);
+});

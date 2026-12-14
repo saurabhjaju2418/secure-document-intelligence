@@ -5,6 +5,7 @@ export interface DocRecord {
   id: string; title: string; sourceName: string; contentType: string; fileSize: number;
   owner: Profile; sharedWith: Profile[]; createdAt: string; chunks: string[]; synthetic?: boolean;
   category?: string; expiryDate?: string; // YYYY-MM-DD, optional, on-device reminder
+  deadlineType?: string; familyMember?: string; checklistDone?: string[]; // Expat Deadline Vault
   originalB64?: string; // original file bytes, base64 inside the AES-GCM encrypted record
 }
 export interface AuditRecord { actor: Profile; action: string; detail: string; createdAt: string }
