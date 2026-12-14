@@ -309,7 +309,9 @@ export default function App() {
         {audit.slice(0, 30).map((a, i) => <p key={i} className="text-sm text-slate-300 border-t border-slate-800 py-2">
           {new Date(a.createdAt).toLocaleString(lang)} · {a.actor} · {a.action} · {a.detail}</p>)}
       </section>
-      <nav className="vf-bottom-nav" aria-label="VaultFind">
+      <nav className="vf-bottom-nav" aria-label="VaultFind"
+        style={{ '--vf-tab-index': ['vault', 'search', 'upload', 'privacy'].indexOf(activeTab) } as React.CSSProperties}>
+        <span className="vf-tab-bubble" aria-hidden="true" />
         {([
           { id: 'vault', label: t('navVault'), icon: <path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5zM12 15v3" /> },
           { id: 'search', label: t('navSearch'), icon: <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" /></> },

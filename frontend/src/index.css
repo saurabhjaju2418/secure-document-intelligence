@@ -130,9 +130,10 @@ html[data-platform="android"] .vf-chip{min-height:48px;background:transparent}
 .vf-alert-error{background:var(--vf-error-container);color:var(--vf-error)}
 .vf-alert-ok{background:var(--vf-primary-container);color:var(--vf-on-primary-container)}
 
-/* Bottom tab menu: 4 short tabs (Vault/Search/Upload/Privacy).
-   iOS floating tab bar / Android NavigationBar. Labels are short i18n
-   strings (navVault etc.) so nothing clips or overlaps on mobile. */
+/* Bottom tab menu: Liquid Glass floating pill (reel style 01) with a
+   sliding frosted bubble behind the active tab, VaultFind-green tinted.
+   4 short tabs (Vault/Search/Upload/Privacy), short i18n labels
+   (navVault etc.) so nothing clips or overlaps on mobile. */
 .vf-bottom-nav{display:none}
 section[id],main[id]{scroll-margin-top:96px}
 @media (max-width:760px){
@@ -147,21 +148,35 @@ section[id],main[id]{scroll-margin-top:96px}
     box-shadow:0 -1px 12px rgba(0,0,0,.18);
     background:var(--vf-surface-2);-webkit-backdrop-filter:none;backdrop-filter:none;
     padding:6px 8px calc(env(safe-area-inset-bottom) + 8px)}
-  .vf-bottom-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  .vf-tab-bubble{position:absolute;top:6px;bottom:6px;inset-inline-start:6px;
+    width:calc((100% - 12px) / 4);border-radius:20px;pointer-events:none;
+    background:linear-gradient(135deg,
+      color-mix(in srgb,var(--vf-primary) 38%,transparent),
+      color-mix(in srgb,var(--vf-primary-container) 72%,transparent));
+    border:1px solid color-mix(in srgb,var(--vf-primary) 45%,transparent);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px rgba(0,0,0,.22);
+    -webkit-backdrop-filter:blur(14px) saturate(1.7);backdrop-filter:blur(14px) saturate(1.7);
+    transform:translateX(calc(var(--vf-tab-index,0) * 100%));
+    transition:transform .42s cubic-bezier(.34,1.35,.4,1)}
+  [dir="rtl"] .vf-tab-bubble{transform:translateX(calc(var(--vf-tab-index,0) * -100%))}
+  html[data-platform="android"] .vf-tab-bubble{top:6px;bottom:calc(env(safe-area-inset-bottom) + 8px);
+    inset-inline-start:8px;width:calc((100% - 16px) / 4);border-radius:999px}
+  .vf-bottom-nav a{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
     gap:3px;min-width:0;min-height:max(var(--vf-target),52px);padding:6px 2px;
     color:var(--vf-secondary);text-decoration:none;border-radius:20px;
     -webkit-tap-highlight-color:transparent;transition:background .18s,color .18s}
   .vf-bottom-nav a svg{width:23px;height:23px;flex:none}
   .vf-bottom-nav a span{font-size:clamp(10px,2.9vw,11.5px);font-weight:600;line-height:1.15;
     text-align:center;white-space:normal;overflow-wrap:anywhere}
-  .vf-bottom-nav a.vf-tab-on{background:var(--vf-primary-container);
-    color:var(--vf-on-primary-container)}
+  .vf-bottom-nav a.vf-tab-on{color:var(--vf-on-primary-container)}
+  .vf-bottom-nav a.vf-tab-on svg{transform:scale(1.12)}
+  .vf-bottom-nav a svg{transition:transform .3s cubic-bezier(.34,1.5,.4,1)}
   .vf-bottom-nav a.vf-tab-on span{font-weight:800}
   .vf-bottom-nav a:active{transform:scale(.97)}
   .vf-shell{padding:14px 14px calc(112px + env(safe-area-inset-bottom))}
   .vf-large-title{font-size:30px}
 }
-@media (prefers-reduced-motion:reduce){.vf-bottom-nav a{transition:none}}
+@media (prefers-reduced-motion:reduce){.vf-bottom-nav a,.vf-tab-bubble,.vf-bottom-nav a svg{transition:none}}
 
 /* Legacy slate utilities inside sections follow the theme */
 .text-slate-300,.text-slate-400{color:var(--vf-secondary)!important}
