@@ -53,7 +53,7 @@ export default function App() {
   const [profile, setProfile] = useState<Profile>('editor');
   const [pass, setPass] = useState(''); const [pass2, setPass2] = useState('');
   const [docs, setDocs] = useState<DocRecord[]>([]); const [hits, setHits] = useState<Hit[]>([]);
-  const [audit, setAudit] = useState<AuditRecord[]>([]); const [q, setQ] = useState('encryption');
+  const [audit, setAudit] = useState<AuditRecord[]>([]); const [q, setQ] = useState('');
   const [title, setTitle] = useState(''); const [text, setText] = useState('');
   const [err, setErr] = useState(''); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
   const [storageMb, setStorageMb] = useState<number | null>(null);
@@ -99,7 +99,7 @@ export default function App() {
     } catch (e) { showErr(e); }
     finally { setBusy(false); }
   }
-  function lock() { setKey(null); setDocs([]); setHits([]); setAudit([]); setMsg(t('msgLocked')); }
+  function lock() { setKey(null); setDocs([]); setHits([]); setAudit([]); setQ(''); setText(''); setTitle(''); setErr(''); setMsg(t('msgLocked')); }
   async function addDocument(sourceName: string, contentType: string, fileSize: number, fullText: string, original?: Uint8Array) {
     if (!key) return;
     const category = catChoice === 'Auto-detect' ? suggestCategory(sourceName, fullText)
@@ -160,12 +160,15 @@ export default function App() {
       {err && <p className="vf-alert vf-alert-error" role="alert">{err}</p>}
       {msg && <p className="vf-alert vf-alert-ok" role="status">{msg}</p>}
       {hasVault === null ? <p className="text-slate-400 mt-6">{t('checking')}</p> : <>
-        <input type="password" className={input} placeholder={hasVault ? t('passPlaceholder') : t('createPassPlaceholder')}
+        <form onSubmit={e => { e.preventDefault(); if (!busy && pass) void doUnlock(!hasVault); }}>
+        <input type="password" className={input} aria-label={hasVault ? t('passPlaceholder') : t('createPassPlaceholder')}
+          placeholder={hasVault ? t('passPlaceholder') : t('createPassPlaceholder')}
           value={pass} onChange={e => setPass(e.target.value)} autoComplete={hasVault ? 'current-password' : 'new-password'} />
-        {!hasVault && <input type="password" className={input} placeholder={t('repeatPass')}
+        {!hasVault && <input type="password" className={input} aria-label={t('repeatPass')} placeholder={t('repeatPass')}
           value={pass2} onChange={e => setPass2(e.target.value)} autoComplete="new-password" />}
-        <button className={`${btn} w-full mt-4`} disabled={busy || !pass} onClick={() => doUnlock(!hasVault)}>
+        <button type="submit" className={`${btn} w-full mt-4`} disabled={busy || !pass}>
           {busy ? t('working') : hasVault ? t('unlock') : t('createVault')}</button>
+        </form>
         <p className="text-xs text-amber-300 mt-4">{t('forgotWarn')}</p>
       </>}
     </div></main>);
@@ -232,22 +235,22 @@ export default function App() {
       </section>
       <section className={card} id="search"><h2 className="vf-section-title">{t('searchTitle')}
         {catFilter !== 'All' ? `, ${t('searchIn', { category: categoryLabel(t, catFilter) })}` : ''}</h2>
-        <div className="flex gap-2 mt-3">
+        <form className="flex gap-2 mt-3" onSubmit={e => { e.preventDefault(); if (!busy && q.trim()) void act(async () => {
+            setHits(searchDocs(docs, profile, q, 20, catFilter)); await log('SEARCH', `Local search: ${q}`); }); }}>
           <input className="vf-input vf-search-input" value={q} onChange={e => setQ(e.target.value)}
-            placeholder={t('searchPlaceholder')} />
-          <button className={btn} disabled={busy} onClick={() => act(async () => {
-            setHits(searchDocs(docs, profile, q, 20, catFilter)); await log('SEARCH', `Local search: ${q}`); })}>{t('search')}</button>
-        </div>
+            aria-label={t('searchPlaceholder')} placeholder={t('searchPlaceholder')} />
+          <button type="submit" className={btn} disabled={busy || !q.trim()}>{t('search')}</button>
+        </form>
         {hits.map((h, i) => <div key={i} className="border-t border-slate-800 py-3"><b>{h.title}</b>{' '}
           <span className="text-emerald-300 text-sm">[{h.citation}]</span>
           <p className="text-slate-300 text-sm mt-1">{h.excerpt}</p></div>)}
       </section>
 
       {profile !== 'viewer' && <section className={card} id="upload"><h2 className="vf-section-title">{t('uploadTitle')}</h2>
-        <input className={input} placeholder={t('titleOptional')} value={title} onChange={e => setTitle(e.target.value)} />
+        <input className={input} aria-label={t('titleOptional')} placeholder={t('titleOptional')} value={title} onChange={e => setTitle(e.target.value)} />
         <div className="flex flex-wrap gap-2 mt-3 items-center">
           <label className="text-sm text-slate-400">{t('category')}</label>
-          <select className="vf-select" value={catChoice} onChange={e => setCatChoice(e.target.value)}>
+          <select aria-label={t('category')} className="vf-select" value={catChoice} onChange={e => setCatChoice(e.target.value)}>
             <option value="Auto-detect">{t('autoDetect')}</option>
             {CATEGORIES.map(c => <option key={c.name} value={c.name}>{c.emoji} {categoryLabel(t, c.name)}</option>)}
             <option value="__custom">{t('customCategory')}</option>
@@ -255,9 +258,9 @@ export default function App() {
           {catChoice === '__custom' && <input className="vf-select" placeholder={t('customCategoryName')}
             value={customCat} onChange={e => setCustomCat(e.target.value)} />}
           <label className="text-sm text-slate-400">{t('expiryOptional')}</label>
-          <input type="date" className="vf-select" value={expiry} onChange={e => setExpiry(e.target.value)} />
+          <input aria-label={t('expiryOptional')} type="date" className="vf-select" value={expiry} onChange={e => setExpiry(e.target.value)} />
           <label className="text-sm text-slate-400">{t('deadlineType')}</label>
-          <select className="vf-select" value={deadlineType} onChange={e => setDeadlineType(e.target.value)}>
+          <select aria-label={t('deadlineType')} className="vf-select" value={deadlineType} onChange={e => setDeadlineType(e.target.value)}>
             <option value="auto">{t('autoDetect')}</option>
             {DEADLINE_TYPES.map(dt => <option key={dt} value={dt}>{t(DT_KEYS[dt])}</option>)}
           </select>
@@ -266,7 +269,7 @@ export default function App() {
         </div>
         <p className="text-xs text-slate-500 mt-1">{t('autoDetectNote')}</p>
         <BasketballUpload t={t} lang={lang} busy={busy} onFile={handleFile} />
-        <textarea className={input} rows={3} placeholder={t('pasteText')} value={text} onChange={e => setText(e.target.value)} />
+        <textarea className={input} rows={3} aria-label={t('pasteText')} placeholder={t('pasteText')} value={text} onChange={e => setText(e.target.value)} />
         <button className={`${btn} mt-2`} disabled={busy || !text.trim()}
           onClick={() => act(async () => { await addDocument((title || t('pastedNote')) + '.txt', 'text/plain', text.length, text, new TextEncoder().encode(text)); setText(''); })}>{t('saveText')}</button>
       </section>}
@@ -325,12 +328,13 @@ export default function App() {
           {new Date(a.createdAt).toLocaleString(lang)} · {a.actor} · {a.action} · {a.detail}</p>)}
       </section>
       <nav className="vf-bottom-nav" aria-label="VaultFind"
-        style={{ '--vf-tab-index': ['vault', 'search', 'upload', 'privacy'].indexOf(activeTab) } as React.CSSProperties}>
+        style={{ '--vf-tab-index': Math.max(0, ['vault', 'search', ...(profile !== 'viewer' ? ['upload'] : []), 'privacy'].indexOf(activeTab)),
+          '--vf-tab-count': profile !== 'viewer' ? 4 : 3 } as React.CSSProperties}>
         <span className="vf-tab-bubble" aria-hidden="true" />
         {([
           { id: 'vault', label: t('navVault'), icon: <path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5zM12 15v3" /> },
           { id: 'search', label: t('navSearch'), icon: <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" /></> },
-          { id: 'upload', label: t('navUpload'), icon: <><path d="M12 16V4m0 0L7 9m5-5 5 5" /><path d="M4 20h16" /></> },
+          ...(profile !== 'viewer' ? [{ id: 'upload', label: t('navUpload'), icon: <><path d="M12 16V4m0 0L7 9m5-5 5 5" /><path d="M4 20h16" /></> }] : []),
           { id: 'privacy', label: t('navPrivacy'), icon: <><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" /><path d="m9 12 2 2 4-4" /></> },
         ] as const).map(tab => (
           <a key={tab.id} href={`#${tab.id}`} onClick={() => setActiveTab(tab.id)}

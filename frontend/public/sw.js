@@ -1,6 +1,8 @@
 // App-shell cache only. Documents are in IndexedDB (encrypted) and are
 // never fetched, cached here, or sent anywhere.
-const CACHE = 'docintel-shell-v1';
+// Navigation is network-first so new versions reach users immediately;
+// hashed static assets are cache-first for offline use.
+const CACHE = 'docintel-shell-v2';
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/'])).then(() => self.skipWaiting()));
 });
@@ -11,10 +13,18 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (e.request.mode === 'navigate') {
+    e.respondWith(fetch(e.request).then((res) => {
+      const copy = res.clone();
+      caches.open(CACHE).then((c) => c.put('/', copy));
+      return res;
+    }).catch(() => caches.match('/')));
+    return;
+  }
   e.respondWith(
     caches.match(e.request).then((hit) => hit || fetch(e.request).then((res) => {
       const copy = res.clone();
       caches.open(CACHE).then((c) => c.put(e.request, copy));
       return res;
-    }).catch(() => caches.match('/'))));
+    })));
 });

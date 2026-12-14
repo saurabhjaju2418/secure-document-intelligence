@@ -134,6 +134,8 @@ export default function BasketballUpload({ t, lang, busy, onFile }: Props) {
             onClick={() => void shoot()}>
             {shooting ? t('savingToVault') : t('shootButton')}
           </button>
+          <button type="button" className="vf-btn vf-btn-tonal" disabled={busy || shooting}
+            aria-label={t('delete')} onClick={() => { setStaged(null); setProgress(0); }}>✕</button>
         </div>
       )}
 
@@ -147,7 +149,7 @@ export default function BasketballUpload({ t, lang, busy, onFile }: Props) {
         </div>
       )}
 
-      <button type="button" className="bg-slate-800 hover:bg-slate-700 rounded-lg px-4 py-2 text-sm mt-3"
+      <button type="button" className="vf-btn vf-btn-tonal mt-3"
         disabled={busy} onClick={() => pickRef.current?.click()}>{t('chooseFile')}</button>
       <input ref={pickRef} type="file" accept=".pdf,.docx,.txt,.md" className="hidden" disabled={busy}
         onChange={e => { const f = e.target.files?.[0]; if (f) stage(f); e.target.value = ''; }} />
