@@ -96,5 +96,14 @@
  "catInsurance": "保险",
  "catLegal": "法律",
  "catFamily": "家庭",
- "catOther": "其他"
+ "catOther": "其他",
+ "shootHint": "拖放文件——或把文件投进保险库。",
+ "dropHere": "将文件拖到这里",
+ "fileTypes": "PDF、DOCX、TXT、MD · 最大 10 MB · 加密存储在此设备上，绝不上传",
+ "chooseFile": "选择文件",
+ "stagedHint": "把这张卡片拖到篮筐，或点按 Shoot——文件只留在此设备上。",
+ "shootButton": "🏀 投进保险库",
+ "uploadedCount": "已保存 {count}",
+ "savedToVault": "已保存到保险库 ✓",
+ "savingToVault": "正在保存到保险库…"
 }

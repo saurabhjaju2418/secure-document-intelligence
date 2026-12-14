@@ -96,5 +96,14 @@
  "catInsurance": "बीमा",
  "catLegal": "कानूनी",
  "catFamily": "परिवार",
- "catOther": "अन्य"
+ "catOther": "अन्य",
+ "shootHint": "खींचकर छोड़ें — या वॉल्ट में शॉट मारें।",
+ "dropHere": "फ़ाइलें यहाँ छोड़ें",
+ "fileTypes": "PDF, DOCX, TXT, MD · 10 MB तक · इस डिवाइस पर एन्क्रिप्टेड, कभी अपलोड नहीं",
+ "chooseFile": "फ़ाइल चुनें",
+ "stagedHint": "इस कार्ड को हूप तक खींचें, या Shoot दबाएँ — फ़ाइल इस डिवाइस पर ही रहती है।",
+ "shootButton": "🏀 वॉल्ट में शूट करें",
+ "uploadedCount": "सेव हुए {count}",
+ "savedToVault": "वॉल्ट में सेव हो गया ✓",
+ "savingToVault": "वॉल्ट में सेव हो रहा है…"
 }

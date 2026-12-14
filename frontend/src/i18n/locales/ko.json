@@ -96,5 +96,14 @@
  "catInsurance": "보험",
  "catLegal": "법률",
  "catFamily": "가족",
- "catOther": "기타"
+ "catOther": "기타",
+ "shootHint": "드래그 앤 드롭 — 또는 보관함에 슛하세요.",
+ "dropHere": "여기에 파일을 놓으세요",
+ "fileTypes": "PDF, DOCX, TXT, MD · 최대 10 MB · 이 기기에 암호화 저장, 업로드되지 않음",
+ "chooseFile": "파일 선택",
+ "stagedHint": "이 카드를 골대까지 끌거나 Shoot를 누르세요 — 파일은 이 기기에만 남습니다.",
+ "shootButton": "🏀 보관함에 슛",
+ "uploadedCount": "저장됨 {count}",
+ "savedToVault": "보관함에 저장됨 ✓",
+ "savingToVault": "보관함에 저장 중…"
 }

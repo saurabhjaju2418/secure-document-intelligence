@@ -96,5 +96,14 @@
  "catInsurance": "保険",
  "catLegal": "法律",
  "catFamily": "家族",
- "catOther": "その他"
+ "catOther": "その他",
+ "shootHint": "ドラッグ＆ドロップ — または保管庫にシュート。",
+ "dropHere": "ここにファイルをドロップ",
+ "fileTypes": "PDF, DOCX, TXT, MD · 最大10 MB · このデバイスで暗号化、アップロードされません",
+ "chooseFile": "ファイルを選択",
+ "stagedHint": "このカードをフープまでドラッグするか、Shootをタップ — ファイルはこのデバイスに残ります。",
+ "shootButton": "🏀 保管庫にシュート",
+ "uploadedCount": "保存済み {count}",
+ "savedToVault": "保管庫に保存しました ✓",
+ "savingToVault": "保管庫に保存中…"
 }

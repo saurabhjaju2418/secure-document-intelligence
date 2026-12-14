@@ -96,5 +96,14 @@
  "catInsurance": "التأمين",
  "catLegal": "قانوني",
  "catFamily": "العائلة",
- "catOther": "أخرى"
+ "catOther": "أخرى",
+ "shootHint": "اسحب وأفلت — أو صوّب رميتك إلى الخزنة.",
+ "dropHere": "أفلت الملفات هنا",
+ "fileTypes": "PDF, DOCX, TXT, MD · حتى 10 MB · مشفّر على هذا الجهاز، لا يُرفع أبدًا",
+ "chooseFile": "اختر ملفًا",
+ "stagedHint": "اسحب هذه البطاقة إلى السلة، أو اضغط Shoot — يبقى الملف على هذا الجهاز.",
+ "shootButton": "🏀 صوّب إلى الخزنة",
+ "uploadedCount": "تم حفظ {count}",
+ "savedToVault": "تم الحفظ في الخزنة ✓",
+ "savingToVault": "جارٍ الحفظ في الخزنة…"
 }

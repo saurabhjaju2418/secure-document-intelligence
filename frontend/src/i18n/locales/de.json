@@ -96,5 +96,14 @@
  "catInsurance": "Versicherung",
  "catLegal": "Rechtlich",
  "catFamily": "Familie",
- "catOther": "Sonstiges"
+ "catOther": "Sonstiges",
+ "shootHint": "Ziehen und ablegen — oder wirf in den Tresor.",
+ "dropHere": "Dateien hier ablegen",
+ "fileTypes": "PDF, DOCX, TXT, MD · bis 10 MB · verschlüsselt auf diesem Gerät, nie hochgeladen",
+ "chooseFile": "Datei wählen",
+ "stagedHint": "Zieh diese Karte zum Korb oder tippe auf Shoot — die Datei bleibt auf diesem Gerät.",
+ "shootButton": "🏀 In den Tresor werfen",
+ "uploadedCount": "Gespeichert {count}",
+ "savedToVault": "Im Tresor gespeichert ✓",
+ "savingToVault": "Wird im Tresor gespeichert…"
 }

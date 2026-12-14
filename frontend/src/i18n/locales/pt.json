@@ -96,5 +96,14 @@
  "catInsurance": "Seguro",
  "catLegal": "Jurídico",
  "catFamily": "Família",
- "catOther": "Outro"
+ "catOther": "Outro",
+ "shootHint": "Arraste e solte — ou arremesse para o cofre.",
+ "dropHere": "Solte os arquivos aqui",
+ "fileTypes": "PDF, DOCX, TXT, MD · até 10 MB · criptografado neste dispositivo, nunca enviado",
+ "chooseFile": "Escolher arquivo",
+ "stagedHint": "Arraste este cartão até a cesta ou toque em Shoot — o arquivo fica neste dispositivo.",
+ "shootButton": "🏀 Arremessar para o cofre",
+ "uploadedCount": "Salvos {count}",
+ "savedToVault": "Salvo no cofre ✓",
+ "savingToVault": "Salvando no cofre…"
 }

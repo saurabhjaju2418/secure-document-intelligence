@@ -96,5 +96,14 @@
  "catInsurance": "বিমা",
  "catLegal": "আইনি",
  "catFamily": "পরিবার",
- "catOther": "অন্যান্য"
+ "catOther": "অন্যান্য",
+ "shootHint": "টেনে ছাড়ুন — অথবা ভল্টে শট মারুন।",
+ "dropHere": "ফাইল এখানে ছাড়ুন",
+ "fileTypes": "PDF, DOCX, TXT, MD · 10 MB পর্যন্ত · এই ডিভাইসে এনক্রিপ্টেড, কখনো আপলোড হয় না",
+ "chooseFile": "ফাইল বেছে নিন",
+ "stagedHint": "এই কার্ডটি হুপ পর্যন্ত টানুন, অথবা Shoot চাপুন — ফাইল এই ডিভাইসেই থাকে।",
+ "shootButton": "🏀 ভল্টে শুট করুন",
+ "uploadedCount": "সেভ হয়েছে {count}",
+ "savedToVault": "ভল্টে সেভ হয়েছে ✓",
+ "savingToVault": "ভল্টে সেভ হচ্ছে…"
 }

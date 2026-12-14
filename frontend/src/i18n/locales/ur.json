@@ -96,5 +96,14 @@
  "catInsurance": "انشورنس",
  "catLegal": "قانونی",
  "catFamily": "خاندان",
- "catOther": "دیگر"
+ "catOther": "دیگر",
+ "shootHint": "گھسیٹ کر چھوڑیں — یا والٹ میں شاٹ ماریں۔",
+ "dropHere": "فائلیں یہاں چھوڑیں",
+ "fileTypes": "PDF, DOCX, TXT, MD · 10 MB تک · اس ڈیوائس پر خفیہ، کبھی اپ لوڈ نہیں",
+ "chooseFile": "فائل منتخب کریں",
+ "stagedHint": "اس کارڈ کو ہوپ تک گھسیٹیں، یا Shoot دبائیں — فائل اسی ڈیوائس پر رہتی ہے۔",
+ "shootButton": "🏀 والٹ میں شوٹ کریں",
+ "uploadedCount": "محفوظ ہوئے {count}",
+ "savedToVault": "والٹ میں محفوظ ہو گیا ✓",
+ "savingToVault": "والٹ میں محفوظ ہو رہا ہے…"
 }

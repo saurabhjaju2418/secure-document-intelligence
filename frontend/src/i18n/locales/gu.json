@@ -96,5 +96,14 @@
  "catInsurance": "વીમો",
  "catLegal": "કાયદો",
  "catFamily": "કુટુંબ",
- "catOther": "અન્ય"
+ "catOther": "અન્ય",
+ "shootHint": "ખેંચીને છોડો — અથવા વોલ્ટમાં શોટ મારો.",
+ "dropHere": "ફાઇલો અહીં છોડો",
+ "fileTypes": "PDF, DOCX, TXT, MD · 10 MB સુધી · આ ડિવાઇસ પર એન્ક્રિપ્ટેડ, ક્યારેય અપલોડ નહીં",
+ "chooseFile": "ફાઇલ પસંદ કરો",
+ "stagedHint": "આ કાર્ડને હૂપ સુધી ખેંચો, અથવા Shoot દબાવો — ફાઇલ આ ડિવાઇસ પર જ રહે છે.",
+ "shootButton": "🏀 વોલ્ટમાં શૂટ કરો",
+ "uploadedCount": "સેવ થયા {count}",
+ "savedToVault": "વોલ્ટમાં સેવ થઈ ગયું ✓",
+ "savingToVault": "વોલ્ટમાં સેવ થઈ રહ્યું છે…"
 }

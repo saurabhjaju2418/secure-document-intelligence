@@ -96,5 +96,14 @@
  "catInsurance": "ਬੀਮਾ",
  "catLegal": "ਕਾਨੂੰਨੀ",
  "catFamily": "ਪਰਿਵਾਰ",
- "catOther": "ਹੋਰ"
+ "catOther": "ਹੋਰ",
+ "shootHint": "ਖਿੱਚ ਕੇ ਛੱਡੋ — ਜਾਂ ਵਾਲਟ ਵਿੱਚ ਸ਼ਾਟ ਮਾਰੋ।",
+ "dropHere": "ਫਾਈਲਾਂ ਇੱਥੇ ਛੱਡੋ",
+ "fileTypes": "PDF, DOCX, TXT, MD · 10 MB ਤੱਕ · ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਐਨਕ੍ਰਿਪਟਡ, ਕਦੇ ਅਪਲੋਡ ਨਹੀਂ",
+ "chooseFile": "ਫਾਈਲ ਚੁਣੋ",
+ "stagedHint": "ਇਸ ਕਾਰਡ ਨੂੰ ਹੂਪ ਤੱਕ ਖਿੱਚੋ, ਜਾਂ Shoot ਦਬਾਓ — ਫਾਈਲ ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਹੀ ਰਹਿੰਦੀ ਹੈ।",
+ "shootButton": "🏀 ਵਾਲਟ ਵਿੱਚ ਸ਼ੂਟ ਕਰੋ",
+ "uploadedCount": "ਸੇਵ ਹੋਏ {count}",
+ "savedToVault": "ਵਾਲਟ ਵਿੱਚ ਸੇਵ ਹੋ ਗਿਆ ✓",
+ "savingToVault": "ਵਾਲਟ ਵਿੱਚ ਸੇਵ ਹੋ ਰਿਹਾ ਹੈ…"
 }

@@ -96,5 +96,14 @@
  "catInsurance": "Seguros",
  "catLegal": "Legal",
  "catFamily": "Familia",
- "catOther": "Otro"
+ "catOther": "Otro",
+ "shootHint": "Arrastra y suelta — o lanza tu tiro a la bóveda.",
+ "dropHere": "Suelta los archivos aquí",
+ "fileTypes": "PDF, DOCX, TXT, MD · hasta 10 MB · cifrado en este dispositivo, nunca se sube",
+ "chooseFile": "Elegir archivo",
+ "stagedHint": "Arrastra esta tarjeta al aro o toca Shoot: el archivo se queda en este dispositivo.",
+ "shootButton": "🏀 Lanzar a la bóveda",
+ "uploadedCount": "Guardados {count}",
+ "savedToVault": "Guardado en la bóveda ✓",
+ "savingToVault": "Guardando en la bóveda…"
 }

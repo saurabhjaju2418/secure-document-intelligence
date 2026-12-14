@@ -96,5 +96,14 @@
  "catInsurance": "Assurance",
  "catLegal": "Juridique",
  "catFamily": "Famille",
- "catOther": "Autre"
+ "catOther": "Autre",
+ "shootHint": "Glissez-déposez — ou tirez dans le coffre.",
+ "dropHere": "Déposez les fichiers ici",
+ "fileTypes": "PDF, DOCX, TXT, MD · jusqu'à 10 MB · chiffré sur cet appareil, jamais envoyé",
+ "chooseFile": "Choisir un fichier",
+ "stagedHint": "Glissez cette carte vers le panier, ou touchez Shoot — le fichier reste sur cet appareil.",
+ "shootButton": "🏀 Tirer dans le coffre",
+ "uploadedCount": "Enregistrés {count}",
+ "savedToVault": "Enregistré dans le coffre ✓",
+ "savingToVault": "Enregistrement dans le coffre…"
 }

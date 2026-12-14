@@ -41,6 +41,11 @@ app works offline after first load.
   in the vault (max 10 MB/file, size shown, warning over 5 MB) and can be downloaded
   back byte-identical anytime (web download; native share sheet). Encrypted backup
   export/import also available.
+- **Basketball upload 🏀:** adding a file is a playful micro-interaction — drag the
+  file card, a dotted orange aim trajectory arcs to the hoop drop zone, shoot the
+  ball in, counter + success progress/check. Mobile: tap **Shoot into vault** (normal
+  file picker still works); reduced-motion respected; all 20 languages. It is UI
+  delight only — the file is parsed/encrypted/stored on-device, never uploaded.
 - **iOS + Android apps (Capacitor 9):** `frontend/android`, `frontend/ios`,
   app ID `com.saurabhjaju.docintelligence`, version 1.0.0. Android requests
   **no INTERNET permission** and disables cloud backup of the vault. Store

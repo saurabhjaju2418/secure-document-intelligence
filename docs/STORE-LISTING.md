@@ -23,6 +23,7 @@ and encrypted **on your phone only**. Nothing is uploaded, ever.
   > • Search inside PDFs/DOCX/text with citations
   > • Expiry reminders for IDs, visas, licences, policies
   > • AES-256-GCM encrypted vault, passphrase only you know
+  > • Fun basketball upload: drag, aim, shoot your document into the vault 🏀
   > • Works fully offline. No account. No uploads. No ads. No tracking.
   > • 20 languages: English by default, switch to your mother tongue anytime
   >   (Hindi, Marathi, Arabic, Urdu, Bengali, Tamil, Telugu, Kannada,

@@ -96,5 +96,14 @@
  "catInsurance": "Insurance",
  "catLegal": "Legal",
  "catFamily": "Family",
- "catOther": "Other"
+ "catOther": "Other",
+ "shootHint": "Drag & drop — or shoot your shot into the vault.",
+ "dropHere": "Drop files here",
+ "fileTypes": "PDF, DOCX, TXT, MD · up to 10 MB · stored encrypted on this device, never uploaded",
+ "chooseFile": "Choose file",
+ "stagedHint": "Drag this card to the hoop, or tap Shoot — the file stays on this device.",
+ "shootButton": "🏀 Shoot into vault",
+ "uploadedCount": "Saved {count}",
+ "savedToVault": "Saved to vault ✓",
+ "savingToVault": "Saving to vault…"
 }

@@ -96,5 +96,14 @@
  "catInsurance": "विमा",
  "catLegal": "कायदेशीर",
  "catFamily": "कुटुंब",
- "catOther": "इतर"
+ "catOther": "इतर",
+ "shootHint": "ओढून सोडा — किंवा व्हॉल्टमध्ये शॉट मारा.",
+ "dropHere": "फाइल्स येथे सोडा",
+ "fileTypes": "PDF, DOCX, TXT, MD · 10 MB पर्यंत · या डिव्हाइसवर एन्क्रिप्टेड, कधीही अपलोड नाही",
+ "chooseFile": "फाइल निवडा",
+ "stagedHint": "हे कार्ड हूपपर्यंत ओढा, किंवा Shoot दाबा — फाइल या डिव्हाइसवरच राहते.",
+ "shootButton": "🏀 व्हॉल्टमध्ये शूट करा",
+ "uploadedCount": "सेव्ह झाले {count}",
+ "savedToVault": "व्हॉल्टमध्ये सेव्ह झाले ✓",
+ "savingToVault": "व्हॉल्टमध्ये सेव्ह होत आहे…"
 }

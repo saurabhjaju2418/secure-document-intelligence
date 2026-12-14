@@ -7,6 +7,7 @@ import { extractText } from './local/parse';
 import { downloadOriginal } from './native';
 import { applyLanguage, categoryLabel, initialLanguage, LANGUAGES, localizeError,
   makeTranslate, saveLanguage } from './i18n';
+import BasketballUpload from './BasketballUpload';
 
 const PROFILE_KEYS = { admin: 'profileAdmin', editor: 'profileEditor', viewer: 'profileViewer' } as const;
 const btn = 'bg-emerald-500 hover:bg-emerald-400 text-black font-semibold rounded-lg px-5 py-2 disabled:opacity-50';
@@ -37,7 +38,7 @@ export default function App() {
   const [audit, setAudit] = useState<AuditRecord[]>([]); const [q, setQ] = useState('encryption');
   const [title, setTitle] = useState(''); const [text, setText] = useState('');
   const [err, setErr] = useState(''); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
-  const [storageMb, setStorageMb] = useState<number | null>(null); const [drag, setDrag] = useState(false);
+  const [storageMb, setStorageMb] = useState<number | null>(null);
   const [catFilter, setCatFilter] = useState('All');
   const [catChoice, setCatChoice] = useState('Auto-detect'); const [customCat, setCustomCat] = useState('');
   const [expiry, setExpiry] = useState('');
@@ -48,10 +49,10 @@ export default function App() {
   async function refresh(k: CryptoKey) {
     setDocs(await loadDocs(k)); setAudit(await loadAudit(k)); setStorageMb(await storageEstimateMb());
   }
-  async function act(fn: () => Promise<void>) {
+  async function act(fn: () => Promise<void>): Promise<boolean> {
     setBusy(true); setErr('');
-    try { await fn(); if (key) await refresh(key); }
-    catch (e) { showErr(e); }
+    try { await fn(); if (key) await refresh(key); return true; }
+    catch (e) { showErr(e); return false; }
     finally { setBusy(false); }
   }
   async function log(action: string, detail: string) {
@@ -83,9 +84,9 @@ export default function App() {
     setTitle(''); setExpiry('');
     setMsg(t('msgSaved', { title: doc.title, category: categoryLabel(t, category) }));
   }
-  async function handleFile(file: File) {
-    if (file.size > 5 * 1024 * 1024 && !window.confirm(t('confirmLargeFile', { size: formatBytes(file.size) }))) return;
-    await act(async () => addDocument(file.name, file.type || 'application/octet-stream', file.size,
+  async function handleFile(file: File): Promise<boolean> {
+    if (file.size > 5 * 1024 * 1024 && !window.confirm(t('confirmLargeFile', { size: formatBytes(file.size) }))) return false;
+    return act(async () => addDocument(file.name, file.type || 'application/octet-stream', file.size,
       await extractText(file), new Uint8Array(await file.arrayBuffer())));
   }
   async function doDownload(d: DocRecord) {
@@ -208,13 +209,7 @@ export default function App() {
           <input type="date" className="bg-slate-800 rounded-lg px-3 py-2" value={expiry} onChange={e => setExpiry(e.target.value)} />
         </div>
         <p className="text-xs text-slate-500 mt-1">{t('autoDetectNote')}</p>
-        <div onDragOver={e => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
-          onDrop={e => { e.preventDefault(); setDrag(false); const f = e.dataTransfer.files[0]; if (f) void handleFile(f); }}
-          className={`mt-3 border-2 border-dashed rounded-xl p-6 text-center text-sm ${drag ? 'border-emerald-400 text-emerald-300' : 'border-slate-700 text-slate-400'}`}>
-          {t('dropzone')}
-          <input type="file" accept=".pdf,.docx,.txt,.md" className="mt-3 block mx-auto" disabled={busy}
-            onChange={e => { const f = e.target.files?.[0]; if (f) void handleFile(f); e.target.value = ''; }} />
-        </div>
+        <BasketballUpload t={t} lang={lang} busy={busy} onFile={handleFile} />
         <textarea className={input} rows={3} placeholder={t('pasteText')} value={text} onChange={e => setText(e.target.value)} />
         <button className={`${btn} mt-2`} disabled={busy || !text.trim()}
           onClick={() => act(async () => { await addDocument((title || t('pastedNote')) + '.txt', 'text/plain', text.length, text, new TextEncoder().encode(text)); setText(''); })}>{t('saveText')}</button>
