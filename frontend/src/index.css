@@ -130,27 +130,38 @@ html[data-platform="android"] .vf-chip{min-height:48px;background:transparent}
 .vf-alert-error{background:var(--vf-error-container);color:var(--vf-error)}
 .vf-alert-ok{background:var(--vf-primary-container);color:var(--vf-on-primary-container)}
 
-/* Bottom navigation: iOS tab bar / Android NavigationBar (phones only) */
+/* Bottom tab menu: 4 short tabs (Vault/Search/Upload/Privacy).
+   iOS floating tab bar / Android NavigationBar. Labels are short i18n
+   strings (navVault etc.) so nothing clips or overlaps on mobile. */
 .vf-bottom-nav{display:none}
+section[id],main[id]{scroll-margin-top:96px}
 @media (max-width:760px){
   .vf-bottom-nav{position:fixed;left:12px;right:12px;z-index:30;
     bottom:calc(env(safe-area-inset-bottom) + 10px);
-    display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px;
-    border:1px solid var(--vf-separator);border-radius:24px;
-    background:color-mix(in srgb,var(--vf-surface) 82%,transparent);
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:6px;
+    border:1px solid var(--vf-separator);border-radius:26px;
+    box-shadow:0 12px 32px rgba(0,0,0,.28);
+    background:color-mix(in srgb,var(--vf-surface) 86%,transparent);
     -webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6)}
   html[data-platform="android"] .vf-bottom-nav{left:0;right:0;bottom:0;border:0;border-radius:0;
+    box-shadow:0 -1px 12px rgba(0,0,0,.18);
     background:var(--vf-surface-2);-webkit-backdrop-filter:none;backdrop-filter:none;
-    padding-bottom:calc(env(safe-area-inset-bottom) + 8px)}
-  .vf-bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;
-    min-height:var(--vf-target);justify-content:center;color:var(--vf-text);
-    text-decoration:none;font-size:19px;border-radius:16px}
-  .vf-bottom-nav a span{font-size:11px;font-weight:600;max-width:100%;
-    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .vf-bottom-nav a:active{background:var(--vf-primary-container)}
-  .vf-shell{padding:14px 14px 120px}
+    padding:6px 8px calc(env(safe-area-inset-bottom) + 8px)}
+  .vf-bottom-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:3px;min-width:0;min-height:max(var(--vf-target),52px);padding:6px 2px;
+    color:var(--vf-secondary);text-decoration:none;border-radius:20px;
+    -webkit-tap-highlight-color:transparent;transition:background .18s,color .18s}
+  .vf-bottom-nav a svg{width:23px;height:23px;flex:none}
+  .vf-bottom-nav a span{font-size:clamp(10px,2.9vw,11.5px);font-weight:600;line-height:1.15;
+    text-align:center;white-space:normal;overflow-wrap:anywhere}
+  .vf-bottom-nav a.vf-tab-on{background:var(--vf-primary-container);
+    color:var(--vf-on-primary-container)}
+  .vf-bottom-nav a.vf-tab-on span{font-weight:800}
+  .vf-bottom-nav a:active{transform:scale(.97)}
+  .vf-shell{padding:14px 14px calc(112px + env(safe-area-inset-bottom))}
   .vf-large-title{font-size:30px}
 }
+@media (prefers-reduced-motion:reduce){.vf-bottom-nav a{transition:none}}
 
 /* Legacy slate utilities inside sections follow the theme */
 .text-slate-300,.text-slate-400{color:var(--vf-secondary)!important}

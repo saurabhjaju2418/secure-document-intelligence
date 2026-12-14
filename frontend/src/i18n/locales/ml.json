@@ -149,5 +149,9 @@
   "chk_eyeTest": "Eye test",
   "chk_finesCleared": "Fines cleared",
   "chk_docCopy": "Document copy",
-  "chk_idCopy": "ID copy"
+  "chk_idCopy": "ID copy",
+  "navVault": "വോൾട്ട്",
+  "navSearch": "തിരയുക",
+  "navUpload": "അപ്‌ലോഡ്",
+  "navPrivacy": "സ്വകാര്യം"
 }

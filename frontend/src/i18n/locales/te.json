@@ -149,5 +149,9 @@
   "chk_eyeTest": "Eye test",
   "chk_finesCleared": "Fines cleared",
   "chk_docCopy": "Document copy",
-  "chk_idCopy": "ID copy"
+  "chk_idCopy": "ID copy",
+  "navVault": "వాల్ట్",
+  "navSearch": "వెతుకు",
+  "navUpload": "అప్‌లోడ్",
+  "navPrivacy": "గోప్యత"
 }

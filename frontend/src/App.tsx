@@ -44,12 +44,22 @@ export default function App() {
   const [err, setErr] = useState(''); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
   const [storageMb, setStorageMb] = useState<number | null>(null);
   const [catFilter, setCatFilter] = useState('All');
+  const [activeTab, setActiveTab] = useState('vault');
   const [catChoice, setCatChoice] = useState('Auto-detect'); const [customCat, setCustomCat] = useState('');
   const [expiry, setExpiry] = useState(''); const [deadlineType, setDeadlineType] = useState('auto'); const [familyMember, setFamilyMember] = useState('');
   const importRef = useRef<HTMLInputElement>(null);
   const showErr = (e: unknown) => setErr(localizeError(t, e instanceof Error ? e.message : String(e)));
 
   useEffect(() => { getMeta().then(m => setHasVault(!!m)).catch(showErr); }, []); // eslint-disable-line
+  useEffect(() => {
+    if (!key) return;
+    const ids = ['vault', 'search', 'upload', 'privacy'];
+    const obs = new IntersectionObserver(entries => {
+      for (const e of entries) if (e.isIntersecting) setActiveTab(e.target.id);
+    }, { rootMargin: '-35% 0px -55% 0px' });
+    ids.forEach(id => { const el = document.getElementById(id); if (el) obs.observe(el); });
+    return () => obs.disconnect();
+  }, [key, profile]);
   async function refresh(k: CryptoKey) {
     setDocs(await loadDocs(k)); setAudit(await loadAudit(k)); setStorageMb(await storageEstimateMb());
   }
@@ -300,11 +310,19 @@ export default function App() {
           {new Date(a.createdAt).toLocaleString(lang)} · {a.actor} · {a.action} · {a.detail}</p>)}
       </section>
       <nav className="vf-bottom-nav" aria-label="VaultFind">
-        <a href="#vault">🔐<span>{t('workspace')}</span></a>
-        <a href="#deadlines">⏰<span>{t('deadlineTitle')}</span></a>
-        <a href="#search">🔎<span>{t('search')}</span></a>
-        <a href="#upload">＋<span>{t('uploadTitle')}</span></a>
-        <a href="#privacy">🛡️<span>{t('privacyTitle')}</span></a>
+        {([
+          { id: 'vault', label: t('navVault'), icon: <path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5zM12 15v3" /> },
+          { id: 'search', label: t('navSearch'), icon: <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" /></> },
+          { id: 'upload', label: t('navUpload'), icon: <><path d="M12 16V4m0 0L7 9m5-5 5 5" /><path d="M4 20h16" /></> },
+          { id: 'privacy', label: t('navPrivacy'), icon: <><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" /><path d="m9 12 2 2 4-4" /></> },
+        ] as const).map(tab => (
+          <a key={tab.id} href={`#${tab.id}`} onClick={() => setActiveTab(tab.id)}
+            className={activeTab === tab.id ? 'vf-tab-on' : undefined}
+            aria-current={activeTab === tab.id ? 'page' : undefined} aria-label={tab.label}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
+              strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{tab.icon}</svg>
+            <span>{tab.label}</span>
+          </a>))}
       </nav>
       <p className="vf-footer">{t('footerNote')}</p>
     </main>);
