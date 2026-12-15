@@ -241,3 +241,7 @@ section[id],main[id]{scroll-margin-top:96px}
   .bb-zone,.bb-bar i,.vf-btn{transition:none}
   .bb-hot,.vf-btn:active{transform:none}
 }
+
+/* Glass loader branding + floating busy pill */
+.gl-tile,.gl{--gl-accent:var(--vf-primary)}
+.vf-busy-pill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:999px;color:var(--vf-text);background:color-mix(in srgb,var(--vf-surface) 72%,transparent);border:1px solid var(--vf-separator);box-shadow:var(--vf-shadow);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);font-size:14px;font-weight:600}

@@ -8,6 +8,7 @@ import { downloadOriginal } from './native';
 import { applyLanguage, categoryLabel, initialLanguage, LANGUAGES, localizeError,
   makeTranslate, saveLanguage } from './i18n';
 import BasketballUpload from './BasketballUpload';
+import GlassLoader from './GlassLoader';
 import { applyTheme, initialTheme, saveTheme, THEME_CHOICES, type ThemeChoice } from './theme';
 import { DEADLINE_TYPES, deadlineBoard, detectDeadlineType, needsAlert, type DeadlineType } from './local/deadlines';
 import type { MessageKey } from './i18n';
@@ -159,7 +160,7 @@ export default function App() {
       <p className="vf-secondary">{t('intro')}</p>
       {err && <p className="vf-alert vf-alert-error" role="alert">{err}</p>}
       {msg && <p className="vf-alert vf-alert-ok" role="status">{msg}</p>}
-      {hasVault === null ? <p className="text-slate-400 mt-6">{t('checking')}</p> : <>
+      {hasVault === null ? <p className="mt-6"><GlassLoader tile label={t('checking')} /></p> : <>
         <form onSubmit={e => { e.preventDefault(); if (!busy && pass) void doUnlock(!hasVault); }}>
         <input type="password" className={input} aria-label={hasVault ? t('passPlaceholder') : t('createPassPlaceholder')}
           placeholder={hasVault ? t('passPlaceholder') : t('createPassPlaceholder')}
@@ -167,7 +168,7 @@ export default function App() {
         {!hasVault && <input type="password" className={input} aria-label={t('repeatPass')} placeholder={t('repeatPass')}
           value={pass2} onChange={e => setPass2(e.target.value)} autoComplete="new-password" />}
         <button type="submit" className={`${btn} w-full mt-4`} disabled={busy || !pass}>
-          {busy ? t('working') : hasVault ? t('unlock') : t('createVault')}</button>
+          {busy ? <><GlassLoader small label={t('working')} /> {t('working')}</> : hasVault ? t('unlock') : t('createVault')}</button>
         </form>
         <p className="text-xs text-amber-300 mt-4">{t('forgotWarn')}</p>
       </>}
@@ -187,6 +188,7 @@ export default function App() {
     : t('storageUsed', { mb: storageMb.toLocaleString(lang) });
   return (
     <main className="vf-shell" id="vault">
+      {busy && <div className="vf-busy-pill"><GlassLoader small label={t('working')} /><span>{t('working')}</span></div>}
       <header className="vf-header">
         <h1 className="vf-title">🔐 {t('workspace')}</h1>
         <span className="vf-status-pill">● {t('onDeviceOnly')} · {storage}</span>
