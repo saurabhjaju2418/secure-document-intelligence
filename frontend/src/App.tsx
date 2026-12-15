@@ -10,6 +10,7 @@ import { applyLanguage, categoryLabel, initialLanguage, LANGUAGES, localizeError
 import BasketballUpload from './BasketballUpload';
 import GlassLoader from './GlassLoader';
 import { applyTheme, initialTheme, saveTheme, THEME_CHOICES, type ThemeChoice } from './theme';
+import { GEM_THEMES, applyGem, initialGem } from './gem-themes';
 import { DEADLINE_TYPES, deadlineBoard, detectDeadlineType, needsAlert, type DeadlineType } from './local/deadlines';
 import type { MessageKey } from './i18n';
 const DT_KEYS: Record<DeadlineType, MessageKey> = { visa:'dtVisa', emiratesId:'dtEmiratesId', passport:'dtPassport', ejari:'dtEjari', insurance:'dtInsurance', drivingLicence:'dtDrivingLicence', other:'dtOther' };
@@ -38,6 +39,17 @@ export default function App() {
   // Theme: Current (original) / System / Dark / Day, saved on this device.
   const [theme, setTheme] = useState<ThemeChoice>(() => initialTheme());
   useEffect(() => { applyTheme(theme); saveTheme(theme); }, [theme]);
+  const [gem, setGem] = useState<string>(() => initialGem());
+  useEffect(() => { applyGem(gem); }, [gem]);
+  const gemPicker = (
+    <label className="flex items-center gap-2 text-sm text-slate-300">
+      <span aria-hidden="true">💎</span>
+      <select aria-label="Gem theme" className="vf-select" value={gem}
+        onChange={e => setGem(e.target.value)}>
+        <option value="default">Default</option>
+        {GEM_THEMES.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
+      </select>
+    </label>);
   const THEME_KEYS = { current: 'themeCurrent', system: 'themeSystem', dark: 'themeDark', day: 'themeDay' } as const;
   const themePicker = (
     <label className="flex items-center gap-2 text-sm text-slate-300">
@@ -154,7 +166,7 @@ export default function App() {
 
   if (!key) return (
     <main className="vf-lock"><div className="vf-lock-card">
-      <div className="flex flex-wrap justify-end gap-2">{themePicker}{languagePicker}</div>
+      <div className="flex flex-wrap justify-end gap-2">{gemPicker}{themePicker}{languagePicker}</div>
       <div className="vf-lock-mark" aria-hidden="true">🔐</div><h1 className="vf-large-title">{t('appTitle')}</h1>
       <p className="vf-tagline">{t('tagline')}</p>
       <p className="vf-secondary">{t('intro')}</p>
@@ -192,6 +204,7 @@ export default function App() {
       <header className="vf-header">
         <h1 className="vf-title">🔐 {t('workspace')}</h1>
         <span className="vf-status-pill">● {t('onDeviceOnly')} · {storage}</span>
+        {gemPicker}
         {themePicker}
         {languagePicker}
         <button className={ghost} onClick={lock}>{t('lock')}</button>
