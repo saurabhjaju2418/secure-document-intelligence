@@ -128,7 +128,7 @@ export default function BasketballUpload({ t, lang, busy, onFile }: Props) {
           <div className="flex-1 min-w-0">
             <div className="font-semibold truncate">{staged.name}</div>
             <div className="text-slate-400 text-sm">{formatBytes(staged.size)} · {t('stagedHint')}</div>
-            {progress > 0 && <div className="bb-bar"><i style={{ width: `${progress}%` }} /></div>}
+            {progress > 0 && <div className="bb-bar"><i style={{ transform: `scaleX(${progress / 100})` }} /></div>}
           </div>
           <button type="button" className="bb-shoot" disabled={busy || shooting}
             onClick={() => void shoot()}>
@@ -144,7 +144,7 @@ export default function BasketballUpload({ t, lang, busy, onFile }: Props) {
           <div className="bb-icon" aria-hidden="true">✓</div>
           <div className="flex-1">
             <div className="font-semibold text-emerald-300">{t('savedToVault')}</div>
-            <div className="bb-bar"><i style={{ width: '100%' }} /></div>
+            <div className="bb-bar"><i style={{ transform: 'scaleX(1)' }} /></div>
           </div>
         </div>
       )}
