@@ -165,7 +165,7 @@ export default function App() {
   }
 
   if (!key) return (
-    <main className="vf-lock"><div className="vf-lock-card">
+    <main className="vf-lock" aria-busy={busy}><div className="vf-lock-card">
       <div className="flex flex-wrap justify-end gap-2">{gemPicker}{themePicker}{languagePicker}</div>
       <div className="vf-lock-mark" aria-hidden="true">🔐</div><h1 className="vf-large-title">{t('appTitle')}</h1>
       <p className="vf-tagline">{t('tagline')}</p>
@@ -199,7 +199,7 @@ export default function App() {
   const storage = storageMb === null ? t('storageUnavailable')
     : t('storageUsed', { mb: storageMb.toLocaleString(lang) });
   return (
-    <main className="vf-shell" id="vault">
+    <main className="vf-shell" id="vault" aria-busy={busy}>
       {busy && <div className="vf-busy-pill"><GlassLoader small label={t('working')} /><span>{t('working')}</span></div>}
       <header className="vf-header">
         <h1 className="vf-title">🔐 {t('workspace')}</h1>
@@ -263,6 +263,8 @@ export default function App() {
 
       {profile !== 'viewer' && <section className={card} id="upload"><h2 className="vf-section-title">{t('uploadTitle')}</h2>
         <input className={input} aria-label={t('titleOptional')} placeholder={t('titleOptional')} value={title} onChange={e => setTitle(e.target.value)} />
+        <details className="vf-disclosure"><summary>{t('moreOptions')}</summary>
+        <div className="vf-disclosure-body"><div>
         <div className="flex flex-wrap gap-2 mt-3 items-center">
           <label className="text-sm text-slate-400">{t('category')}</label>
           <select aria-label={t('category')} className="vf-select" value={catChoice} onChange={e => setCatChoice(e.target.value)}>
@@ -283,6 +285,7 @@ export default function App() {
           <input className="vf-select" placeholder={t('familyMemberPh')} value={familyMember} onChange={e => setFamilyMember(e.target.value)} />
         </div>
         <p className="text-xs text-slate-500 mt-1">{t('autoDetectNote')}</p>
+        </div></div></details>
         <BasketballUpload t={t} lang={lang} busy={busy} onFile={handleFile} />
         <textarea className={input} rows={3} aria-label={t('pasteText')} placeholder={t('pasteText')} value={text} onChange={e => setText(e.target.value)} />
         <button className={`${btn} mt-2`} disabled={busy || !text.trim()}
@@ -302,7 +305,9 @@ export default function App() {
             <button className={ghost} disabled={busy} onClick={() => void doDownload(d)}>
               {t('downloadOriginal', { size: formatBytes(d.fileSize) })}</button>
           </div>
-          {profile !== 'viewer' && (d.owner === profile || profile === 'admin') && <div className="flex flex-wrap gap-2 mt-2 items-center">
+          {profile !== 'viewer' && (d.owner === profile || profile === 'admin') &&
+          <details className="vf-disclosure"><summary>{t('moreOptions')}</summary>
+          <div className="vf-disclosure-body"><div className="flex flex-wrap gap-2 mt-2 items-center">
             <select className="vf-select vf-select-sm" value={d.category || 'Other'} disabled={busy}
               onChange={e => { const v = e.target.value; void act(async () => {
                 const cat = v === '__custom' ? (window.prompt(t('customCatPrompt')) || d.category || 'Other') : v;
@@ -320,7 +325,7 @@ export default function App() {
               {d.sharedWith.includes('viewer') ? t('unshareViewer') : t('shareViewer')}</button>
             <button className="vf-btn vf-btn-danger" disabled={busy}
               onClick={() => act(async () => { await deleteDoc(d.id); await log('DOCUMENT_DELETED', d.title); })}>{t('delete')}</button>
-          </div>}
+          </div></div></details>}
         </article>)}
       </section>
 
@@ -338,9 +343,12 @@ export default function App() {
         </div>
       </section>
 
-      <section className={card}><h2 className="font-bold">{t('auditTitle')}</h2>
+      <section className={card}>
+        <details className="vf-disclosure"><summary>{t('auditTitle')}</summary>
+        <div className="vf-disclosure-body"><div>
         {audit.slice(0, 30).map((a, i) => <p key={i} className="text-sm text-slate-300 border-t border-slate-800 py-2">
           {new Date(a.createdAt).toLocaleString(lang)} · {a.actor} · {a.action} · {a.detail}</p>)}
+        </div></div></details>
       </section>
       <nav className="vf-bottom-nav" aria-label="VaultFind"
         style={{ '--vf-tab-index': Math.max(0, ['vault', 'search', ...(profile !== 'viewer' ? ['upload'] : []), 'privacy'].indexOf(activeTab)),
