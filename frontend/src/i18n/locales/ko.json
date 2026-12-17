@@ -159,5 +159,12 @@
   "navSearch": "검색",
   "navUpload": "업로드",
   "navPrivacy": "개인",
-  "moreOptions": "추가 옵션"
+  "moreOptions": "추가 옵션",
+  "showPass": "암호 문구 표시",
+  "hidePass": "암호 문구 숨기기",
+  "gemTheme": "젬 테마",
+  "confirmDeleteDoc": "이 기기에서 “{title}”을(를) 삭제하시겠습니까? 되돌릴 수 없습니다.",
+  "noDocsYet": "아직 문서가 없습니다. 파일을 업로드하거나 아래에 텍스트를 붙여넣으세요 — 암호화되어 이 기기에 보관됩니다.",
+  "noSearchResults": "이 프로필에 표시되는 문서에서 “{query}”와(과) 일치하는 결과가 없습니다. 다른 단어를 시도하세요.",
+  "searchResults": "{count}개의 결과를 찾았습니다"
 }

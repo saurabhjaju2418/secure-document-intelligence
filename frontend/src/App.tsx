@@ -44,7 +44,7 @@ export default function App() {
   const gemPicker = (
     <label className="flex items-center gap-2 text-sm text-slate-300">
       <span aria-hidden="true">💎</span>
-      <select aria-label="Gem theme" className="vf-select" value={gem}
+      <span className="sr-only">{t('gemTheme')}</span><select aria-label={t('gemTheme')} className="vf-select" value={gem}
         onChange={e => setGem(e.target.value)}>
         <option value="default">Default</option>
         {GEM_THEMES.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
@@ -64,7 +64,7 @@ export default function App() {
   const [hasVault, setHasVault] = useState<boolean | null>(null);
   const [key, setKey] = useState<CryptoKey | null>(null);
   const [profile, setProfile] = useState<Profile>('editor');
-  const [pass, setPass] = useState(''); const [pass2, setPass2] = useState('');
+  const [pass, setPass] = useState(''); const [pass2, setPass2] = useState(''); const [showPass, setShowPass] = useState(false); const [searched, setSearched] = useState('');
   const [docs, setDocs] = useState<DocRecord[]>([]); const [hits, setHits] = useState<Hit[]>([]);
   const [audit, setAudit] = useState<AuditRecord[]>([]); const [q, setQ] = useState('');
   const [title, setTitle] = useState(''); const [text, setText] = useState('');
@@ -112,7 +112,7 @@ export default function App() {
     } catch (e) { showErr(e); }
     finally { setBusy(false); }
   }
-  function lock() { setKey(null); setDocs([]); setHits([]); setAudit([]); setQ(''); setText(''); setTitle(''); setErr(''); setMsg(t('msgLocked')); }
+  function lock() { setShowPass(false); setSearched(''); setKey(null); setDocs([]); setHits([]); setAudit([]); setQ(''); setText(''); setTitle(''); setErr(''); setMsg(t('msgLocked')); }
   async function addDocument(sourceName: string, contentType: string, fileSize: number, fullText: string, original?: Uint8Array) {
     if (!key) return;
     const category = catChoice === 'Auto-detect' ? suggestCategory(sourceName, fullText)
@@ -174,10 +174,11 @@ export default function App() {
       {msg && <p className="vf-alert vf-alert-ok" role="status">{msg}</p>}
       {hasVault === null ? <p className="mt-6"><GlassLoader tile label={t('checking')} /></p> : <>
         <form onSubmit={e => { e.preventDefault(); if (!busy && pass) void doUnlock(!hasVault); }}>
-        <input type="password" className={input} aria-label={hasVault ? t('passPlaceholder') : t('createPassPlaceholder')}
+        <div className="vf-pass-wrap"><input type={showPass ? 'text' : 'password'} className={input} aria-label={hasVault ? t('passPlaceholder') : t('createPassPlaceholder')}
           placeholder={hasVault ? t('passPlaceholder') : t('createPassPlaceholder')}
           value={pass} onChange={e => setPass(e.target.value)} autoComplete={hasVault ? 'current-password' : 'new-password'} />
-        {!hasVault && <input type="password" className={input} aria-label={t('repeatPass')} placeholder={t('repeatPass')}
+          <button type="button" className="vf-pass-toggle" aria-pressed={showPass} onClick={() => setShowPass(v => !v)}>{showPass ? t('hidePass') : t('showPass')}</button></div>
+        {!hasVault && <input type={showPass ? 'text' : 'password'} className={input} aria-label={t('repeatPass')} placeholder={t('repeatPass')}
           value={pass2} onChange={e => setPass2(e.target.value)} autoComplete="new-password" />}
         <button type="submit" className={`${btn} w-full mt-4`} disabled={busy || !pass}>
           {busy ? <><GlassLoader small label={t('working')} /> {t('working')}</> : hasVault ? t('unlock') : t('createVault')}</button>
@@ -251,11 +252,12 @@ export default function App() {
       <section className={card} id="search"><h2 className="vf-section-title">{t('searchTitle')}
         {catFilter !== 'All' ? `, ${t('searchIn', { category: categoryLabel(t, catFilter) })}` : ''}</h2>
         <form className="flex gap-2 mt-3" onSubmit={e => { e.preventDefault(); if (!busy && q.trim()) void act(async () => {
-            setHits(searchDocs(docs, profile, q, 20, catFilter)); await log('SEARCH', `Local search: ${q}`); }); }}>
+            setSearched(q.trim()); setHits(searchDocs(docs, profile, q, 20, catFilter)); await log('SEARCH', `Local search: ${q}`); }); }}>
           <input className="vf-input vf-search-input" value={q} onChange={e => setQ(e.target.value)}
-            aria-label={t('searchPlaceholder')} placeholder={t('searchPlaceholder')} />
+            aria-label={t('searchPlaceholder')} placeholder={t('searchPlaceholder')} onChangeCapture={e => { if (!(e.target as HTMLInputElement).value.trim()) { setHits([]); setSearched(''); } }} />
           <button type="submit" className={btn} disabled={busy || !q.trim()}>{t('search')}</button>
         </form>
+        {searched && <p className="text-sm text-slate-400 mt-2" role="status">{hits.length ? t('searchResults', { count: hits.length.toLocaleString(lang) }) : t('noSearchResults', { query: searched })}</p>}
         {hits.map((h, i) => <div key={i} className="border-t border-slate-800 py-3"><b>{h.title}</b>{' '}
           <span className="text-emerald-300 text-sm">[{h.citation}]</span>
           <p className="text-slate-300 text-sm mt-1">{h.excerpt}</p></div>)}
@@ -272,7 +274,7 @@ export default function App() {
             {CATEGORIES.map(c => <option key={c.name} value={c.name}>{c.emoji} {categoryLabel(t, c.name)}</option>)}
             <option value="__custom">{t('customCategory')}</option>
           </select>
-          {catChoice === '__custom' && <input className="vf-select" placeholder={t('customCategoryName')}
+          {catChoice === '__custom' && <input className="vf-select" aria-label={t('customCategoryName')} placeholder={t('customCategoryName')}
             value={customCat} onChange={e => setCustomCat(e.target.value)} />}
           <label className="text-sm text-slate-400">{t('expiryOptional')}</label>
           <input aria-label={t('expiryOptional')} type="date" className="vf-select" value={expiry} onChange={e => setExpiry(e.target.value)} />
@@ -282,7 +284,7 @@ export default function App() {
             {DEADLINE_TYPES.map(dt => <option key={dt} value={dt}>{t(DT_KEYS[dt])}</option>)}
           </select>
           <label className="text-sm text-slate-400">{t('familyMember')}</label>
-          <input className="vf-select" placeholder={t('familyMemberPh')} value={familyMember} onChange={e => setFamilyMember(e.target.value)} />
+          <input className="vf-select" aria-label={t('familyMember')} placeholder={t('familyMemberPh')} value={familyMember} onChange={e => setFamilyMember(e.target.value)} />
         </div>
         <p className="text-xs text-slate-500 mt-1">{t('autoDetectNote')}</p>
         </div></div></details>
@@ -294,6 +296,7 @@ export default function App() {
 
       <section className="vf-docs" id="documents"><h2 className="vf-section-title">
         {t('docsTitle', { count: visible.length.toLocaleString(lang), profile })}</h2>
+        {visible.length === 0 && <p className="text-sm text-slate-400 mt-2">{t('noDocsYet')}</p>}
         {visible.map(d => <article key={d.id} className="vf-doc">
           <div className="flex flex-wrap justify-between gap-2"><b>{d.title}</b>
             <span className="vf-badge">{CATEGORIES.find(k => k.name === (d.category || 'Other'))?.emoji ?? '📁'} {categoryLabel(t, d.category || 'Other')}
@@ -308,14 +311,14 @@ export default function App() {
           {profile !== 'viewer' && (d.owner === profile || profile === 'admin') &&
           <details className="vf-disclosure"><summary>{t('moreOptions')}</summary>
           <div className="vf-disclosure-body"><div className="flex flex-wrap gap-2 mt-2 items-center">
-            <select className="vf-select vf-select-sm" value={d.category || 'Other'} disabled={busy}
+            <select aria-label={t('category')} className="vf-select vf-select-sm" value={d.category || 'Other'} disabled={busy}
               onChange={e => { const v = e.target.value; void act(async () => {
                 const cat = v === '__custom' ? (window.prompt(t('customCatPrompt')) || d.category || 'Other') : v;
                 await saveDoc(key, { ...d, category: cat }); await log('CATEGORY_CHANGED', `${d.title} → ${cat}`); }); }}>
               {[...CATEGORIES.map(c => c.name), ...customCats].map(c => <option key={c} value={c}>{categoryLabel(t, c)}</option>)}
               <option value="__custom">{t('custom')}</option>
             </select>
-            <input type="date" className="vf-select vf-select-sm" value={d.expiryDate || ''} disabled={busy}
+            <input aria-label={t('expiryOptional')} type="date" className="vf-select vf-select-sm" value={d.expiryDate || ''} disabled={busy}
               onChange={e => { const v = e.target.value; void act(async () => {
                 await saveDoc(key, { ...d, expiryDate: v || undefined }); }); }} />
             <button className={ghost} disabled={busy} onClick={() => act(async () => {
@@ -324,7 +327,7 @@ export default function App() {
               await log('DOCUMENT_SHARED_LOCAL', `${d.title} → viewer profile (this device only)`); })}>
               {d.sharedWith.includes('viewer') ? t('unshareViewer') : t('shareViewer')}</button>
             <button className="vf-btn vf-btn-danger" disabled={busy}
-              onClick={() => act(async () => { await deleteDoc(d.id); await log('DOCUMENT_DELETED', d.title); })}>{t('delete')}</button>
+              onClick={() => { if (window.confirm(t('confirmDeleteDoc', { title: d.title }))) void act(async () => { await deleteDoc(d.id); await log('DOCUMENT_DELETED', d.title); }); }}>{t('delete')}</button>
           </div></div></details>}
         </article>)}
       </section>
@@ -337,7 +340,7 @@ export default function App() {
         <div className="flex flex-wrap gap-2 mt-4">
           <button className={ghost} disabled={busy} onClick={doExport}>{t('exportBackup')}</button>
           <button className={ghost} disabled={busy} onClick={() => importRef.current?.click()}>{t('importBackup')}</button>
-          <input ref={importRef} type="file" accept=".json,application/json" className="hidden"
+          <input ref={importRef} aria-label={t('importBackup')} type="file" accept=".json,application/json" className="hidden"
             onChange={e => { const f = e.target.files?.[0]; if (f) void doImport(f); e.target.value = ''; }} />
           <button className="vf-btn vf-btn-danger" disabled={busy} onClick={doDeleteAll}>{t('deleteAll')}</button>
         </div>

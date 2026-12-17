@@ -316,3 +316,15 @@ section[id],main[id]{scroll-margin-top:96px}
   .bb-hot,.vf-btn:active,.vf-segment:active,.vf-chip:active,.bb-shoot:active,
   .vf-bottom-nav a:active,.vf-bottom-nav a.vf-tab-on svg{transform:none}
 }
+
+/* QA fix: hardcoded slate/amber/emerald utilities ignored theme tokens,
+   so Day/light mode had near-white text on white. Map them to tokens. */
+.text-slate-200,.text-slate-300{color:var(--vf-text)}
+.text-slate-400,.text-slate-500{color:var(--vf-secondary)}
+.border-slate-700,.border-slate-800{border-color:var(--vf-separator)}
+.bg-slate-800{background:var(--vf-surface-2);color:var(--vf-text)}
+.text-amber-300{color:var(--vf-on-warning)}
+.text-emerald-300{color:var(--vf-primary)}
+.vf-pass-wrap{position:relative}
+.vf-pass-wrap .vf-input{padding-inline-end:92px}
+.vf-pass-toggle{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);min-height:40px;padding:6px 10px;border:0;border-radius:8px;background:transparent;color:var(--vf-primary);font-size:14px;font-weight:600;cursor:pointer}

@@ -159,5 +159,12 @@
   "navSearch": "Buscar",
   "navUpload": "Enviar",
   "navPrivacy": "Privacidade",
-  "moreOptions": "Mais opções"
+  "moreOptions": "Mais opções",
+  "showPass": "Mostrar frase-passe",
+  "hidePass": "Ocultar frase-passe",
+  "gemTheme": "Tema gema",
+  "confirmDeleteDoc": "Eliminar «{title}» deste dispositivo? Não é possível anular.",
+  "noDocsYet": "Ainda não há documentos aqui. Carregue um ficheiro ou cole texto abaixo — é encriptado e fica neste dispositivo.",
+  "noSearchResults": "Sem resultados para «{query}» nos documentos visíveis para este perfil. Experimente outra palavra.",
+  "searchResults": "{count} resultado(s) encontrado(s)"
 }

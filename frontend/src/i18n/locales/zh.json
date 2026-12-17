@@ -159,5 +159,12 @@
   "navSearch": "搜索",
   "navUpload": "上传",
   "navPrivacy": "隐私",
-  "moreOptions": "更多选项"
+  "moreOptions": "更多选项",
+  "showPass": "显示密码短语",
+  "hidePass": "隐藏密码短语",
+  "gemTheme": "宝石主题",
+  "confirmDeleteDoc": "从此设备删除“{title}”？此操作无法撤销。",
+  "noDocsYet": "这里还没有文档。上传文件或在下方粘贴文本 — 它会被加密并保存在此设备上。",
+  "noSearchResults": "此个人资料可见的文档中没有与“{query}”匹配的结果。请换一个词试试。",
+  "searchResults": "找到 {count} 个匹配项"
 }

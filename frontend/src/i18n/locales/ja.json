@@ -159,5 +159,12 @@
   "navSearch": "検索",
   "navUpload": "追加",
   "navPrivacy": "個人",
-  "moreOptions": "その他のオプション"
+  "moreOptions": "その他のオプション",
+  "showPass": "パスフレーズを表示",
+  "hidePass": "パスフレーズを隠す",
+  "gemTheme": "ジェムテーマ",
+  "confirmDeleteDoc": "「{title}」をこのデバイスから削除しますか？元に戻せません。",
+  "noDocsYet": "ここにはまだドキュメントがありません。ファイルをアップロードするか、下にテキストを貼り付けてください。暗号化され、このデバイスに保存されます。",
+  "noSearchResults": "このプロフィールで表示できるドキュメントに「{query}」の一致はありません。別の言葉をお試しください。",
+  "searchResults": "{count} 件見つかりました"
 }

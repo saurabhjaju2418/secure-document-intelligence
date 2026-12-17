@@ -159,5 +159,12 @@
   "navSearch": "Buscar",
   "navUpload": "Subir",
   "navPrivacy": "Privacidad",
-  "moreOptions": "Más opciones"
+  "moreOptions": "Más opciones",
+  "showPass": "Mostrar frase de paso",
+  "hidePass": "Ocultar frase de paso",
+  "gemTheme": "Tema de gema",
+  "confirmDeleteDoc": "¿Eliminar «{title}» de este dispositivo? No se puede deshacer.",
+  "noDocsYet": "Aún no hay documentos aquí. Sube un archivo o pega texto abajo: se cifra y permanece en este dispositivo.",
+  "noSearchResults": "Sin coincidencias para «{query}» en los documentos visibles para este perfil. Prueba otra palabra.",
+  "searchResults": "{count} coincidencia(s) encontrada(s)"
 }

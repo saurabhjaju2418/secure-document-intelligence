@@ -159,5 +159,12 @@
   "navSearch": "Suche",
   "navUpload": "Upload",
   "navPrivacy": "Privat",
-  "moreOptions": "Weitere Optionen"
+  "moreOptions": "Weitere Optionen",
+  "showPass": "Passphrase anzeigen",
+  "hidePass": "Passphrase ausblenden",
+  "gemTheme": "Edelstein-Design",
+  "confirmDeleteDoc": "„{title}“ von diesem Gerät löschen? Dies kann nicht rückgängig gemacht werden.",
+  "noDocsYet": "Hier sind noch keine Dokumente. Laden Sie eine Datei hoch oder fügen Sie unten Text ein — er wird verschlüsselt und bleibt auf diesem Gerät.",
+  "noSearchResults": "Keine Treffer für „{query}“ in den für dieses Profil sichtbaren Dokumenten. Versuchen Sie ein anderes Wort.",
+  "searchResults": "{count} Treffer gefunden"
 }

@@ -159,5 +159,12 @@
   "navSearch": "Search",
   "navUpload": "Upload",
   "navPrivacy": "Privacy",
-  "moreOptions": "More options"
+  "moreOptions": "More options",
+  "showPass": "Show passphrase",
+  "hidePass": "Hide passphrase",
+  "gemTheme": "Gem theme",
+  "confirmDeleteDoc": "Delete “{title}” from this device? This cannot be undone.",
+  "noDocsYet": "No documents here yet. Upload a file or paste text below — it is encrypted and stays on this device.",
+  "noSearchResults": "No matches for “{query}” in documents visible to this profile. Try a different word.",
+  "searchResults": "{count} match(es) found"
 }

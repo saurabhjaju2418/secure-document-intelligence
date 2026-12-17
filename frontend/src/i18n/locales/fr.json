@@ -159,5 +159,12 @@
   "navSearch": "Chercher",
   "navUpload": "Envoi",
   "navPrivacy": "Privé",
-  "moreOptions": "Plus d'options"
+  "moreOptions": "Plus d'options",
+  "showPass": "Afficher la phrase secrète",
+  "hidePass": "Masquer la phrase secrète",
+  "gemTheme": "Thème gemme",
+  "confirmDeleteDoc": "Supprimer « {title} » de cet appareil ? Action irréversible.",
+  "noDocsYet": "Aucun document ici pour le moment. Importez un fichier ou collez du texte ci-dessous — il est chiffré et reste sur cet appareil.",
+  "noSearchResults": "Aucun résultat pour « {query} » dans les documents visibles par ce profil. Essayez un autre mot.",
+  "searchResults": "{count} résultat(s) trouvé(s)"
 }
