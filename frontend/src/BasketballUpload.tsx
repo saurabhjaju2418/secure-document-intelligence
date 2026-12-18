@@ -81,8 +81,15 @@ export default function BasketballUpload({ t, lang, busy, onFile }: Props) {
     setShooting(false);
   }
 
+  const step = saved && !staged ? 3 : staged ? 2 : 1;
+  const steps = [t('chooseFile'), t('stepReview'), t('shootButton')];
   return (
     <div>
+      <ol className="vf-steps" aria-label={t('uploadTitle')}>
+        {steps.map((label, i) => <li key={label} aria-current={step === i + 1 ? 'step' : undefined}
+          className={step > i + 1 || (saved && i === 2) ? 'vf-step-done' : step === i + 1 ? 'vf-step-on' : ''}>
+          <span aria-hidden="true">{step > i + 1 || (saved && i === 2) ? '✓' : i + 1}</span> {label}</li>)}
+      </ol>
       <div className="flex flex-wrap items-center justify-between gap-2 mt-3">
         <p className="text-sm text-slate-300">{t('shootHint')}</p>
         <span className="bg-slate-800 rounded-full px-3 py-1 text-sm" aria-live="polite">
@@ -134,8 +141,8 @@ export default function BasketballUpload({ t, lang, busy, onFile }: Props) {
             onClick={() => void shoot()}>
             {shooting ? t('savingToVault') : t('shootButton')}
           </button>
-          <button type="button" className="vf-btn vf-btn-tonal" disabled={busy || shooting}
-            aria-label={t('delete')} onClick={() => { setStaged(null); setProgress(0); }}>✕</button>
+          <button type="button" className="vf-btn vf-btn-danger vf-staged-remove" disabled={busy || shooting}
+            aria-label={t('delete')} title={t('delete')} onClick={() => { setStaged(null); setProgress(0); }}>✕ {t('delete')}</button>
         </div>
       )}
 

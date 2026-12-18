@@ -339,3 +339,26 @@ section[id],main[id]{scroll-margin-top:96px}
   background-size:200% 100%;animation:vf-skeleton 380ms var(--ease-premium) infinite alternate}
 .vf-skeleton i:last-child{height:48px}
 @keyframes vf-skeleton{from{background-position:120% 0;opacity:.65}to{background-position:-20% 0;opacity:1}}
+
+/* Standing UX rules: labels above fields, disabled reasons, readable
+   prose, unmistakable selection, separated destructive actions,
+   guided empty states, multi-step progress. */
+.vf-field-label{display:block;font-size:14px;font-weight:700;margin:14px 0 2px;max-width:68ch}
+.vf-field{display:flex;flex-direction:column}
+.vf-field .vf-field-label{margin-top:0}
+.vf-hint{color:var(--vf-secondary);font-size:13px;margin-top:6px;max-width:68ch}
+.vf-shell p,.vf-lock-card p,.vf-footer,.vf-alert{max-width:68ch}
+.vf-segment-on,.vf-chip-on{text-decoration:underline;text-underline-offset:3px}
+.vf-bottom-nav a.vf-tab-on span{text-decoration:underline;text-underline-offset:3px}
+.vf-danger-zone{margin-top:24px;padding-top:16px;border-top:1px solid var(--vf-separator)}
+.vf-empty-action{display:inline-flex;align-items:center;min-height:48px;font-weight:700;
+  color:var(--vf-primary);background:none;border:0;padding:6px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.vf-steps{display:flex;flex-wrap:wrap;gap:8px 18px;list-style:none;margin:14px 0 0;padding:0;font-size:14px;color:var(--vf-secondary)}
+.vf-steps li{display:flex;align-items:center;gap:7px;min-height:32px}
+.vf-steps li span{display:grid;place-items:center;width:26px;height:26px;border-radius:999px;
+  border:2px solid var(--vf-separator);font-weight:800;font-size:13px;flex:none}
+.vf-steps .vf-step-on{color:var(--vf-text);font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.vf-steps .vf-step-on span{border-color:var(--vf-primary);background:var(--vf-primary-container);color:var(--vf-on-primary-container)}
+.vf-steps .vf-step-done{color:var(--vf-primary);font-weight:700}
+.vf-steps .vf-step-done span{border-color:var(--vf-primary);background:var(--vf-primary);color:var(--vf-on-primary)}
+.vf-staged-remove{margin-inline-start:12px}

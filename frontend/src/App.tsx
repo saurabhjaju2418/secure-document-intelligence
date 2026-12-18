@@ -30,7 +30,7 @@ export default function App() {
   const languagePicker = (
     <label className="flex items-center gap-2 text-sm text-slate-300">
       <span aria-hidden="true">🌐</span>
-      <span className="sr-only">{t('language')}</span>
+      <span>{t('language')}</span>
       <select aria-label={t('language')} className="vf-select"
         value={lang} onChange={e => setLang(e.target.value)}>
         {LANGUAGES.map(l => <option key={l.code} value={l.code}>{l.nativeName}</option>)}
@@ -44,7 +44,7 @@ export default function App() {
   const gemPicker = (
     <label className="flex items-center gap-2 text-sm text-slate-300">
       <span aria-hidden="true">💎</span>
-      <span className="sr-only">{t('gemTheme')}</span><select aria-label={t('gemTheme')} className="vf-select" value={gem}
+      <span>{t('gemTheme')}</span><select aria-label={t('gemTheme')} className="vf-select" value={gem}
         onChange={e => setGem(e.target.value)}>
         <option value="default">Default</option>
         {GEM_THEMES.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
@@ -54,7 +54,7 @@ export default function App() {
   const themePicker = (
     <label className="flex items-center gap-2 text-sm text-slate-300">
       <span aria-hidden="true">🎨</span>
-      <span className="sr-only">{t('theme')}</span>
+      <span>{t('theme')}</span>
       <select aria-label={t('theme')} className="vf-select"
         value={theme} onChange={e => setTheme(e.target.value as ThemeChoice)}>
         {THEME_CHOICES.map(c => <option key={c} value={c}>{t(THEME_KEYS[c])}</option>)}
@@ -78,6 +78,27 @@ export default function App() {
   const showErr = (e: unknown) => setErr(localizeError(t, e instanceof Error ? e.message : String(e)));
 
   useEffect(() => { getMeta().then(m => setHasVault(!!m)).catch(showErr); }, []); // eslint-disable-line
+  // Preserve scroll position: remember where the user was (this device
+  // only, sessionStorage) and restore it after unlock and on back/forward
+  // hash navigation instead of jumping to the top.
+  useEffect(() => {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    let ticking = false;
+    const onScroll = () => { if (ticking) return; ticking = true;
+      requestAnimationFrame(() => { ticking = false;
+        try { sessionStorage.setItem('vf-scroll:' + (location.hash || '#vault'), String(scrollY)); } catch { /* private mode */ } }); };
+    const restore = () => { try {
+        const y = Number(sessionStorage.getItem('vf-scroll:' + (location.hash || '#vault')));
+        if (y > 0) requestAnimationFrame(() => scrollTo(0, y));
+      } catch { /* private mode */ } };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('hashchange', restore);
+    return () => { removeEventListener('scroll', onScroll); removeEventListener('hashchange', restore); };
+  }, []);
+  useEffect(() => { if (!key) return;
+    try { const y = Number(sessionStorage.getItem('vf-scroll:' + (location.hash || '#vault')));
+      if (y > 0) requestAnimationFrame(() => scrollTo(0, y)); } catch { /* private mode */ }
+  }, [key]);
   useEffect(() => {
     if (!key) return;
     const ids = ['vault', 'search', 'upload', 'privacy'];
@@ -174,14 +195,18 @@ export default function App() {
       {msg && <p className="vf-alert vf-alert-ok" role="status">{msg}</p>}
       {hasVault === null ? <><p className="mt-6"><GlassLoader tile label={t('checking')} /></p><div className="vf-skeleton" aria-hidden="true"><i /><i /></div></> : <>
         <form onSubmit={e => { e.preventDefault(); if (!busy && pass) void doUnlock(!hasVault); }}>
-        <div className="vf-pass-wrap"><input type={showPass ? 'text' : 'password'} className={input} aria-label={hasVault ? t('passPlaceholder') : t('createPassPlaceholder')}
+        <label className="vf-field-label" htmlFor="vf-pass">{hasVault ? t('passPlaceholder') : t('createPassPlaceholder')}</label>
+        <div className="vf-pass-wrap"><input id="vf-pass" type={showPass ? 'text' : 'password'} className={input} aria-label={hasVault ? t('passPlaceholder') : t('createPassPlaceholder')}
           placeholder={hasVault ? t('passPlaceholder') : t('createPassPlaceholder')}
           value={pass} onChange={e => setPass(e.target.value)} autoComplete={hasVault ? 'current-password' : 'new-password'} />
           <button type="button" className="vf-pass-toggle" aria-pressed={showPass} onClick={() => setShowPass(v => !v)}>{showPass ? t('hidePass') : t('showPass')}</button></div>
-        {!hasVault && <input type={showPass ? 'text' : 'password'} className={input} aria-label={t('repeatPass')} placeholder={t('repeatPass')}
-          value={pass2} onChange={e => setPass2(e.target.value)} autoComplete="new-password" />}
-        <button type="submit" className={`${btn} w-full mt-4`} disabled={busy || !pass}>
+        {!hasVault && <><label className="vf-field-label" htmlFor="vf-pass2">{t('repeatPass')}</label>
+        <input id="vf-pass2" type={showPass ? 'text' : 'password'} className={input} aria-label={t('repeatPass')} placeholder={t('repeatPass')}
+          value={pass2} onChange={e => setPass2(e.target.value)} autoComplete="new-password" /></>}
+        <button type="submit" className={`${btn} w-full mt-4`} disabled={busy || !pass}
+          title={!pass ? t('hintEnterPass') : undefined} aria-describedby={!pass ? 'vf-pass-hint' : undefined}>
           {busy ? <><GlassLoader small label={t('working')} /> {t('working')}</> : hasVault ? t('unlock') : t('createVault')}</button>
+        {!pass && !busy && <p id="vf-pass-hint" className="vf-hint">{t('hintEnterPass')}</p>}
         </form>
         <p className="text-xs text-amber-300 mt-4">{t('forgotWarn')}</p>
       </>}
@@ -212,7 +237,7 @@ export default function App() {
       </header>
       <div className="flex flex-wrap gap-2 mt-4">
         {(Object.keys(PROFILE_KEYS) as Profile[]).map(p => <button key={p} onClick={() => { setProfile(p); setHits([]); }}
-          className={`vf-segment ${profile === p ? 'vf-segment-on' : ''}`} aria-pressed={profile === p}>{t(PROFILE_KEYS[p])}</button>)}
+          className={`vf-segment ${profile === p ? 'vf-segment-on' : ''}`} aria-pressed={profile === p}>{profile === p ? '✓ ' : ''}{t(PROFILE_KEYS[p])}</button>)}
       </div>
       <p className="text-xs text-slate-500 mt-2">{t('profilesNote')}</p>
       {err && <p className="vf-alert vf-alert-error" role="alert">{err}</p>}
@@ -221,11 +246,12 @@ export default function App() {
       <div className="flex flex-wrap gap-2 mt-5">
         {chips.map(c => <button key={c} onClick={() => { setCatFilter(c); setHits([]); }}
           className={`vf-chip ${catFilter === c ? 'vf-chip-on' : ''}`} aria-pressed={catFilter === c}>
-          {CATEGORIES.find(k => k.name === c)?.emoji ?? '📁'} {c === 'All' ? t('all') : categoryLabel(t, c)} ({countFor(c).toLocaleString(lang)})</button>)}
+          {catFilter === c ? '✓ ' : ''}{CATEGORIES.find(k => k.name === c)?.emoji ?? '📁'} {c === 'All' ? t('all') : categoryLabel(t, c)} ({countFor(c).toLocaleString(lang)})</button>)}
       </div>
       <section className={card} id="deadlines"><h2 className="vf-section-title">{t('deadlineTitle')}</h2>
         <p className="text-xs text-slate-500 mt-1">{t('deadlineNote')}</p>
-        {board.length === 0 ? <p className="text-sm text-slate-400 mt-2">{t('noDeadlines')}</p> :
+        {board.length === 0 ? <><p className="text-sm text-slate-400 mt-2">{t('noDeadlines')}</p>
+          {profile !== 'viewer' && <p className="mt-2"><a className="vf-empty-action" href="#upload">→ {t('uploadTitle')}</a></p>}</> :
           board.map(info => <div key={info.doc.id} className="border-t border-slate-800 py-3">
             <div className="flex flex-wrap justify-between gap-2">
               <b>{t(DT_KEYS[info.type])} — {info.doc.title}{info.doc.familyMember ? ` · 👨‍👩‍👧 ${info.doc.familyMember}` : ''}</b>
@@ -251,52 +277,62 @@ export default function App() {
       </section>
       <section className={card} id="search"><h2 className="vf-section-title">{t('searchTitle')}
         {catFilter !== 'All' ? `, ${t('searchIn', { category: categoryLabel(t, catFilter) })}` : ''}</h2>
-        <form className="flex gap-2 mt-3" onSubmit={e => { e.preventDefault(); if (!busy && q.trim()) void act(async () => {
+        <label className="vf-field-label" htmlFor="vf-search">{t('searchPlaceholder')}</label>
+        <form className="flex gap-2 mt-1" onSubmit={e => { e.preventDefault(); if (!busy && q.trim()) void act(async () => {
             setSearched(q.trim()); setHits(searchDocs(docs, profile, q, 20, catFilter)); await log('SEARCH', `Local search: ${q}`); }); }}>
-          <input className="vf-input vf-search-input" value={q} onChange={e => setQ(e.target.value)}
+          <input id="vf-search" className="vf-input vf-search-input" value={q} onChange={e => setQ(e.target.value)}
             aria-label={t('searchPlaceholder')} placeholder={t('searchPlaceholder')} onChangeCapture={e => { if (!(e.target as HTMLInputElement).value.trim()) { setHits([]); setSearched(''); } }} />
-          <button type="submit" className={btn} disabled={busy || !q.trim()}>{t('search')}</button>
+          <button type="submit" className={btn} disabled={busy || !q.trim()}
+            title={!q.trim() ? t('hintTypeSearch') : undefined} aria-describedby={!q.trim() ? 'vf-search-hint' : undefined}>{t('search')}</button>
         </form>
-        {searched && <p className="text-sm text-slate-400 mt-2" role="status">{hits.length ? t('searchResults', { count: hits.length.toLocaleString(lang) }) : t('noSearchResults', { query: searched })}</p>}
+        {!q.trim() && <p id="vf-search-hint" className="vf-hint">{t('hintTypeSearch')}</p>}
+        {searched && <p className="text-sm text-slate-400 mt-2" role="status">{hits.length ? t('searchResults', { count: hits.length.toLocaleString(lang) }) : t('noSearchResults', { query: searched })}
+          {!hits.length && <> <button type="button" className="vf-empty-action" onClick={() => { setQ(''); setHits([]); setSearched(''); }}>{t('clearSearch')}</button></>}</p>}
         {hits.map((h, i) => <div key={i} className="border-t border-slate-800 py-3"><b>{h.title}</b>{' '}
           <span className="text-emerald-300 text-sm">[{h.citation}]</span>
           <p className="text-slate-300 text-sm mt-1">{h.excerpt}</p></div>)}
       </section>
 
       {profile !== 'viewer' && <section className={card} id="upload"><h2 className="vf-section-title">{t('uploadTitle')}</h2>
-        <input className={input} aria-label={t('titleOptional')} placeholder={t('titleOptional')} value={title} onChange={e => setTitle(e.target.value)} />
+        <label className="vf-field-label" htmlFor="vf-title">{t('titleOptional')}</label>
+        <input id="vf-title" className={input} aria-label={t('titleOptional')} placeholder={t('titleOptional')} value={title} onChange={e => setTitle(e.target.value)} />
         <details className="vf-disclosure"><summary>{t('moreOptions')}</summary>
         <div className="vf-disclosure-body"><div>
-        <div className="flex flex-wrap gap-2 mt-3 items-center">
-          <label className="text-sm text-slate-400">{t('category')}</label>
-          <select aria-label={t('category')} className="vf-select" value={catChoice} onChange={e => setCatChoice(e.target.value)}>
+        <div className="flex flex-wrap gap-3 mt-3 items-start">
+          <span className="vf-field"><label className="vf-field-label" htmlFor="vf-cat">{t('category')}</label>
+          <select id="vf-cat" aria-label={t('category')} className="vf-select" value={catChoice} onChange={e => setCatChoice(e.target.value)}>
             <option value="Auto-detect">{t('autoDetect')}</option>
             {CATEGORIES.map(c => <option key={c.name} value={c.name}>{c.emoji} {categoryLabel(t, c.name)}</option>)}
             <option value="__custom">{t('customCategory')}</option>
-          </select>
-          {catChoice === '__custom' && <input className="vf-select" aria-label={t('customCategoryName')} placeholder={t('customCategoryName')}
-            value={customCat} onChange={e => setCustomCat(e.target.value)} />}
-          <label className="text-sm text-slate-400">{t('expiryOptional')}</label>
-          <input aria-label={t('expiryOptional')} type="date" className="vf-select" value={expiry} onChange={e => setExpiry(e.target.value)} />
-          <label className="text-sm text-slate-400">{t('deadlineType')}</label>
-          <select aria-label={t('deadlineType')} className="vf-select" value={deadlineType} onChange={e => setDeadlineType(e.target.value)}>
+          </select></span>
+          {catChoice === '__custom' && <span className="vf-field"><label className="vf-field-label" htmlFor="vf-custom-cat">{t('customCategoryName')}</label>
+            <input id="vf-custom-cat" className="vf-select" aria-label={t('customCategoryName')} placeholder={t('customCategoryName')}
+            value={customCat} onChange={e => setCustomCat(e.target.value)} /></span>}
+          <span className="vf-field"><label className="vf-field-label" htmlFor="vf-expiry">{t('expiryOptional')}</label>
+          <input id="vf-expiry" aria-label={t('expiryOptional')} type="date" className="vf-select" value={expiry} onChange={e => setExpiry(e.target.value)} /></span>
+          <span className="vf-field"><label className="vf-field-label" htmlFor="vf-dt">{t('deadlineType')}</label>
+          <select id="vf-dt" aria-label={t('deadlineType')} className="vf-select" value={deadlineType} onChange={e => setDeadlineType(e.target.value)}>
             <option value="auto">{t('autoDetect')}</option>
             {DEADLINE_TYPES.map(dt => <option key={dt} value={dt}>{t(DT_KEYS[dt])}</option>)}
-          </select>
-          <label className="text-sm text-slate-400">{t('familyMember')}</label>
-          <input className="vf-select" aria-label={t('familyMember')} placeholder={t('familyMemberPh')} value={familyMember} onChange={e => setFamilyMember(e.target.value)} />
+          </select></span>
+          <span className="vf-field"><label className="vf-field-label" htmlFor="vf-family">{t('familyMember')}</label>
+          <input id="vf-family" className="vf-select" aria-label={t('familyMember')} placeholder={t('familyMemberPh')} value={familyMember} onChange={e => setFamilyMember(e.target.value)} /></span>
         </div>
         <p className="text-xs text-slate-500 mt-1">{t('autoDetectNote')}</p>
         </div></div></details>
         <BasketballUpload t={t} lang={lang} busy={busy} onFile={handleFile} />
-        <textarea className={input} rows={3} aria-label={t('pasteText')} placeholder={t('pasteText')} value={text} onChange={e => setText(e.target.value)} />
-        <button className={`${btn} mt-2`} disabled={busy || !text.trim()}
+        <label className="vf-field-label" htmlFor="vf-paste">{t('pasteText')}</label>
+        <textarea id="vf-paste" className={input} rows={3} aria-label={t('pasteText')} placeholder={t('pasteText')} value={text} onChange={e => setText(e.target.value)} />
+        <button className={`${btn} w-full mt-2`} disabled={busy || !text.trim()}
+          title={!text.trim() ? t('hintPasteFirst') : undefined} aria-describedby={!text.trim() ? 'vf-paste-hint' : undefined}
           onClick={() => act(async () => { await addDocument((title || t('pastedNote')) + '.txt', 'text/plain', text.length, text, new TextEncoder().encode(text)); setText(''); })}>{t('saveText')}</button>
+        {!text.trim() && <p id="vf-paste-hint" className="vf-hint">{t('hintPasteFirst')}</p>}
       </section>}
 
       <section className="vf-docs" id="documents"><h2 className="vf-section-title">
         {t('docsTitle', { count: visible.length.toLocaleString(lang), profile })}</h2>
-        {visible.length === 0 && <p className="text-sm text-slate-400 mt-2">{t('noDocsYet')}</p>}
+        {visible.length === 0 && <><p className="text-sm text-slate-400 mt-2">{t('noDocsYet')}</p>
+          {profile !== 'viewer' && <p className="mt-2"><a className="vf-empty-action" href="#upload">→ {t('uploadTitle')}</a></p>}</>}
         {visible.map(d => <article key={d.id} className="vf-doc">
           <div className="flex flex-wrap justify-between gap-2"><b>{d.title}</b>
             <span className="vf-badge">{CATEGORIES.find(k => k.name === (d.category || 'Other'))?.emoji ?? '📁'} {categoryLabel(t, d.category || 'Other')}
@@ -310,24 +346,30 @@ export default function App() {
           </div>
           {profile !== 'viewer' && (d.owner === profile || profile === 'admin') &&
           <details className="vf-disclosure"><summary>{t('moreOptions')}</summary>
-          <div className="vf-disclosure-body"><div className="flex flex-wrap gap-2 mt-2 items-center">
-            <select aria-label={t('category')} className="vf-select vf-select-sm" value={d.category || 'Other'} disabled={busy}
+          <div className="vf-disclosure-body"><div>
+          <div className="flex flex-wrap gap-3 mt-2 items-start">
+            <span className="vf-field"><label className="vf-field-label" htmlFor={`vf-doc-cat-${d.id}`}>{t('category')}</label>
+            <select id={`vf-doc-cat-${d.id}`} aria-label={t('category')} className="vf-select vf-select-sm" value={d.category || 'Other'} disabled={busy}
               onChange={e => { const v = e.target.value; void act(async () => {
                 const cat = v === '__custom' ? (window.prompt(t('customCatPrompt')) || d.category || 'Other') : v;
                 await saveDoc(key, { ...d, category: cat }); await log('CATEGORY_CHANGED', `${d.title} → ${cat}`); }); }}>
               {[...CATEGORIES.map(c => c.name), ...customCats].map(c => <option key={c} value={c}>{categoryLabel(t, c)}</option>)}
               <option value="__custom">{t('custom')}</option>
-            </select>
-            <input aria-label={t('expiryOptional')} type="date" className="vf-select vf-select-sm" value={d.expiryDate || ''} disabled={busy}
+            </select></span>
+            <span className="vf-field"><label className="vf-field-label" htmlFor={`vf-doc-exp-${d.id}`}>{t('expiryOptional')}</label>
+            <input id={`vf-doc-exp-${d.id}`} aria-label={t('expiryOptional')} type="date" className="vf-select vf-select-sm" value={d.expiryDate || ''} disabled={busy}
               onChange={e => { const v = e.target.value; void act(async () => {
-                await saveDoc(key, { ...d, expiryDate: v || undefined }); }); }} />
-            <button className={ghost} disabled={busy} onClick={() => act(async () => {
+                await saveDoc(key, { ...d, expiryDate: v || undefined }); }); }} /></span>
+            <button className={`${ghost} mt-5`} disabled={busy} onClick={() => act(async () => {
               const shared = d.sharedWith.includes('viewer') ? d.sharedWith.filter(s => s !== 'viewer') : [...d.sharedWith, 'viewer' as Profile];
               await saveDoc(key, { ...d, sharedWith: shared });
               await log('DOCUMENT_SHARED_LOCAL', `${d.title} → viewer profile (this device only)`); })}>
               {d.sharedWith.includes('viewer') ? t('unshareViewer') : t('shareViewer')}</button>
+          </div>
+          <div className="vf-danger-zone">
             <button className="vf-btn vf-btn-danger" disabled={busy}
               onClick={() => { if (window.confirm(t('confirmDeleteDoc', { title: d.title }))) void act(async () => { await deleteDoc(d.id); await log('DOCUMENT_DELETED', d.title); }); }}>{t('delete')}</button>
+          </div>
           </div></div></details>}
         </article>)}
       </section>
@@ -342,6 +384,8 @@ export default function App() {
           <button className={ghost} disabled={busy} onClick={() => importRef.current?.click()}>{t('importBackup')}</button>
           <input ref={importRef} aria-label={t('importBackup')} type="file" accept=".json,application/json" className="hidden"
             onChange={e => { const f = e.target.files?.[0]; if (f) void doImport(f); e.target.value = ''; }} />
+        </div>
+        <div className="vf-danger-zone">
           <button className="vf-btn vf-btn-danger" disabled={busy} onClick={doDeleteAll}>{t('deleteAll')}</button>
         </div>
       </section>
@@ -349,6 +393,7 @@ export default function App() {
       <section className={card}>
         <details className="vf-disclosure"><summary>{t('auditTitle')}</summary>
         <div className="vf-disclosure-body"><div>
+        {audit.length === 0 && <p className="text-sm text-slate-400 mt-2">{t('noAuditYet')}</p>}
         {audit.slice(0, 30).map((a, i) => <p key={i} className="text-sm text-slate-300 border-t border-slate-800 py-2">
           {new Date(a.createdAt).toLocaleString(lang)} · {a.actor} · {a.action} · {a.detail}</p>)}
         </div></div></details>
