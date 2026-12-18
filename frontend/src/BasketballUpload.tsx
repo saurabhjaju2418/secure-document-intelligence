@@ -140,7 +140,7 @@ export default function BasketballUpload({ t, lang, busy, onFile }: Props) {
       )}
 
       {saved && !staged && (
-        <div className="bb-card mt-3" aria-live="polite">
+        <div className="bb-card vf-pulse-ok mt-3" aria-live="polite">
           <div className="bb-icon" aria-hidden="true">✓</div>
           <div className="flex-1">
             <div className="font-semibold text-emerald-300">{t('savedToVault')}</div>

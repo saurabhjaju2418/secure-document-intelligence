@@ -172,7 +172,7 @@ export default function App() {
       <p className="vf-secondary">{t('intro')}</p>
       {err && <p className="vf-alert vf-alert-error" role="alert">{err}</p>}
       {msg && <p className="vf-alert vf-alert-ok" role="status">{msg}</p>}
-      {hasVault === null ? <p className="mt-6"><GlassLoader tile label={t('checking')} /></p> : <>
+      {hasVault === null ? <><p className="mt-6"><GlassLoader tile label={t('checking')} /></p><div className="vf-skeleton" aria-hidden="true"><i /><i /></div></> : <>
         <form onSubmit={e => { e.preventDefault(); if (!busy && pass) void doUnlock(!hasVault); }}>
         <div className="vf-pass-wrap"><input type={showPass ? 'text' : 'password'} className={input} aria-label={hasVault ? t('passPlaceholder') : t('createPassPlaceholder')}
           placeholder={hasVault ? t('passPlaceholder') : t('createPassPlaceholder')}

@@ -21,8 +21,8 @@
   --vf-font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
   --vf-shadow:0 8px 30px rgba(16,24,40,.08);
   /* Motion tokens: transform/opacity only (spinner linear excepted).
-     Hover ~90ms, press ~145ms, card 280ms, alert/modal 320ms,
-     stagger 40ms capped at 160ms (total <500ms), exit 180ms. */
+     Hover 90ms, press 130ms, card 240ms, alert/modal 280ms,
+     stagger 30ms capped at 120ms (card total 360ms <400ms), exit 180ms. */
   --ease-signature:cubic-bezier(.2,0,0,1);
   --ease-premium:cubic-bezier(.4,0,.2,1);
   --ease-exit:cubic-bezier(.4,0,1,1);
@@ -108,8 +108,8 @@ button{cursor:pointer}
 button,a,summary,select,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent} /* no tap delay: instant press feedback */
 button:disabled{opacity:.5;cursor:not-allowed}
 
-/* Entrances: opacity + translateY only, signature ease-out.
-   Stagger is capped (max delay 160ms) so total stays under 500ms.
+/* Entrances: blur crossfade + clip mask reveal, signature ease-out.
+   Stagger is capped (max delay 120ms) so total stays under 400ms.
    Exit uses --dur-exit/--ease-exit where a component animates out;
    React unmounts alerts/cards instantly, so no CSS-only exit there. */
 @keyframes vf-enter{from{opacity:0;transform:translateY(10px) scale(.995);filter:blur(6px);clip-path:inset(12% 0 0 0 round 20px)}
@@ -198,6 +198,7 @@ html[data-platform="android"] .vf-chip{min-height:48px;background:transparent}
 .vf-alert{animation:vf-enter var(--dur-modal) var(--ease-signature) backwards;border-radius:14px;padding:13px 15px;margin-top:16px;font-size:15px}
 .vf-alert-error{background:var(--vf-error-container);color:var(--vf-error)}
 .vf-alert-ok{background:var(--vf-primary-container);color:var(--vf-on-primary-container);animation:vf-enter var(--dur-card) var(--ease-signature) backwards,vf-pulse 380ms var(--ease-signature)}
+.vf-pulse-ok{animation:vf-enter var(--dur-card) var(--ease-signature) backwards,vf-pulse 380ms var(--ease-signature)}
 
 /* Bottom tab menu: Liquid Glass floating pill with a
    sliding frosted bubble behind the active tab, VaultFind-green tinted.
@@ -297,8 +298,8 @@ section[id],main[id]{scroll-margin-top:96px}
 .vf-disclosure-body>*{overflow:hidden;min-height:0}
 @starting-style{.vf-disclosure[open]>.vf-disclosure-body{grid-template-rows:0fr;opacity:0;filter:blur(4px)}}
 /* Stage focus while busy: backdrop content dims/blurs, busy pill stays sharp */
-.vf-shell>section,.vf-shell>header{transition:opacity var(--dur-card) var(--ease-signature),filter var(--dur-card) var(--ease-signature)}
-.vf-shell:has(>.vf-busy-pill)>section,.vf-shell:has(>.vf-busy-pill)>header{opacity:.55;filter:blur(1.5px) saturate(.85)}
+.vf-shell>section,.vf-shell>header,.vf-shell>div:not(.vf-busy-pill),.vf-shell>nav,.vf-shell>p{transition:opacity var(--dur-card) var(--ease-signature),filter var(--dur-card) var(--ease-signature)}
+.vf-shell:has(>.vf-busy-pill)>section,.vf-shell:has(>.vf-busy-pill)>header,.vf-shell:has(>.vf-busy-pill)>div:not(.vf-busy-pill),.vf-shell:has(>.vf-busy-pill)>nav,.vf-shell:has(>.vf-busy-pill)>p{opacity:.55;filter:blur(1.5px) saturate(.85)}
 .vf-card:focus-within,.vf-doc:focus-within{box-shadow:0 0 0 2px color-mix(in srgb,var(--vf-primary) 55%,transparent),var(--vf-shadow)}
 /* Fitts spacing: >=12px between adjacent targets in wrapping rows */
 .vf-shell .flex,.vf-lock-card .flex{gap:12px}
@@ -308,9 +309,10 @@ section[id],main[id]{scroll-margin-top:96px}
    rule in glass-loaders.css; the basketball arc is skipped in JS. */
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .vf-card,.vf-doc,.vf-lock-card,.vf-alert,.vf-alert-ok,.bb-card,.vf-busy-pill{animation:none}
-  .vf-disclosure-body,.vf-disclosure>summary::after,.vf-shell>section,.vf-shell>header{transition:none}
-  .vf-shell:has(>.vf-busy-pill)>section,.vf-shell:has(>.vf-busy-pill)>header{filter:none}
+  .vf-card,.vf-doc,.vf-lock-card,.vf-alert,.vf-alert-ok,.vf-pulse-ok,.bb-card,.vf-busy-pill{animation:none}
+  .vf-disclosure-body,.vf-disclosure>summary::after,.vf-shell>section,.vf-shell>header,.vf-shell>div,.vf-shell>nav,.vf-shell>p{transition:none}
+  .vf-shell:has(>.vf-busy-pill)>section,.vf-shell:has(>.vf-busy-pill)>header,.vf-shell:has(>.vf-busy-pill)>div:not(.vf-busy-pill),.vf-shell:has(>.vf-busy-pill)>nav,.vf-shell:has(>.vf-busy-pill)>p{filter:none}
+  .vf-skeleton i{animation:none}
   .vf-btn,.vf-segment,.vf-chip,.bb-shoot,.bb-zone,.bb-bar i,
   .vf-input,.vf-select,.vf-bottom-nav a,.vf-tab-bubble,.vf-bottom-nav a svg{transition:none}
   .bb-hot,.vf-btn:active,.vf-segment:active,.vf-chip:active,.bb-shoot:active,
@@ -327,4 +329,13 @@ section[id],main[id]{scroll-margin-top:96px}
 .text-emerald-300{color:var(--vf-primary)}
 .vf-pass-wrap{position:relative}
 .vf-pass-wrap .vf-input{padding-inline-end:92px}
-.vf-pass-toggle{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);min-height:40px;padding:6px 10px;border:0;border-radius:8px;background:transparent;color:var(--vf-primary);font-size:14px;font-weight:600;cursor:pointer}
+.vf-pass-toggle{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);min-height:48px;min-width:48px;padding:6px 10px;border:0;border-radius:8px;background:transparent;color:var(--vf-primary);font-size:14px;font-weight:600;cursor:pointer}
+
+/* Instant loading skeleton: shown immediately while the vault check runs,
+   so first paint already has the form's shape (no blank wait). */
+.vf-skeleton{margin-top:20px;display:grid;gap:12px}
+.vf-skeleton i{display:block;height:48px;border-radius:var(--vf-radius-control);
+  background:linear-gradient(100deg,var(--vf-surface-2) 40%,color-mix(in srgb,var(--vf-surface-2) 55%,var(--vf-surface)) 50%,var(--vf-surface-2) 60%);
+  background-size:200% 100%;animation:vf-skeleton 380ms var(--ease-premium) infinite alternate}
+.vf-skeleton i:last-child{height:48px}
+@keyframes vf-skeleton{from{background-position:120% 0;opacity:.65}to{background-position:-20% 0;opacity:1}}
