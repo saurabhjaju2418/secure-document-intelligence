@@ -77,7 +77,15 @@ export default function App() {
   const importRef = useRef<HTMLInputElement>(null);
   const showErr = (e: unknown) => setErr(localizeError(t, e instanceof Error ? e.message : String(e)));
 
-  useEffect(() => { getMeta().then(m => setHasVault(!!m)).catch(showErr); }, []); // eslint-disable-line
+  useEffect(() => { let live = true;
+    // Never leave the lock screen stuck on the loader: if IndexedDB
+    // hangs (private mode / blocked storage), time out with a retry.
+    const timer = setTimeout(() => { if (live) { setHasVault(false);
+      setErr(t('storageUnavailable')); } }, 6000);
+    getMeta().then(m => { if (live) { clearTimeout(timer); setHasVault(!!m); } })
+      .catch(e => { if (live) { clearTimeout(timer); setHasVault(false); showErr(e); } });
+    return () => { live = false; clearTimeout(timer); };
+  }, []); // eslint-disable-line
   // Preserve scroll position: remember where the user was (this device
   // only, sessionStorage) and restore it after unlock and on back/forward
   // hash navigation instead of jumping to the top.
@@ -187,7 +195,7 @@ export default function App() {
 
   if (!key) return (
     <main className="vf-lock" aria-busy={busy}><div className="vf-lock-card">
-      <div className="flex flex-wrap justify-end gap-2">{gemPicker}{themePicker}{languagePicker}</div>
+      <div className="vf-pickers">{gemPicker}{themePicker}{languagePicker}</div>
       <div className="vf-lock-mark" aria-hidden="true">🔐</div><h1 className="vf-large-title">{t('appTitle')}</h1>
       <p className="vf-tagline">{t('tagline')}</p>
       <p className="vf-secondary">{t('intro')}</p>

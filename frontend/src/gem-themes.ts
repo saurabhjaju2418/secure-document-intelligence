@@ -14,7 +14,7 @@ export const GEM_THEMES = [
   { id:'diamond', name:'Diamond', accent:'#64748b', accent2:'#cbd5e1' },
 ] as const;
 const KEY = 'vaultfind-gem';
-const VARS = ['--vf-primary','--vf-primary-container','--gl-accent'];
+const VARS = ['--vf-primary','--vf-primary-container','--vf-on-primary-container','--gl-accent','--vf-gem-accent','--vf-gem-accent2'];
 export function initialGem(): string {
   try { const s = localStorage.getItem(KEY);
     if (s && (s === 'default' || GEM_THEMES.some(g => g.id === s))) return s; } catch { /* ignore */ }
@@ -24,7 +24,10 @@ export function applyGem(id: string): void {
   const root = document.documentElement;
   const gem = GEM_THEMES.find(g => g.id === id);
   for (const v of VARS) {
-    if (gem) root.style.setProperty(v, v.endsWith('2') || v.includes('container') ? gem.accent2 : gem.accent);
+    if (gem) root.style.setProperty(v,
+      v === '--vf-primary-container' ? `color-mix(in srgb, ${gem.accent} 22%, var(--vf-surface))`
+      : v === '--vf-on-primary-container' ? gem.accent
+      : v.endsWith('2') ? gem.accent2 : gem.accent);
     else root.style.removeProperty(v);
   }
   if (gem) root.dataset.gem = gem.id; else delete root.dataset.gem;

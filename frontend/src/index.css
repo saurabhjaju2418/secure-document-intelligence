@@ -362,3 +362,19 @@ section[id],main[id]{scroll-margin-top:96px}
 .vf-steps .vf-step-done{color:var(--vf-primary);font-weight:700}
 .vf-steps .vf-step-done span{border-color:var(--vf-primary);background:var(--vf-primary);color:var(--vf-on-primary)}
 .vf-staged-remove{margin-inline-start:12px}
+
+/* Theme + gem must be visible everywhere, not only on buttons */
+:root{--vf-gem-accent:var(--vf-primary);--vf-gem-accent2:var(--vf-primary-container)}
+html[data-gem] body{background:
+  radial-gradient(900px 480px at 85% -10%,color-mix(in srgb,var(--vf-gem-accent) 26%,transparent),transparent 60%),
+  radial-gradient(700px 420px at -10% 10%,color-mix(in srgb,var(--vf-gem-accent2) 22%,transparent),transparent 55%),var(--vf-bg)}
+html[data-gem] .vf-lock-card,html[data-gem] .vf-card,html[data-gem] .vf-header{
+  border-color:color-mix(in srgb,var(--vf-gem-accent) 45%,var(--vf-separator))}
+html[data-gem] .vf-tagline,html[data-gem] .vf-section-title{color:var(--vf-gem-accent)}
+html[data-theme="system"]{color-scheme:light dark}
+.vf-pickers{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:8px}
+.vf-pickers label{min-width:0;flex-wrap:wrap}
+.vf-pickers .vf-select{flex:1 1 90px;min-width:0;max-width:100%}
+.vf-header .vf-select{max-width:42vw}
+@media (max-width:760px){.vf-header{gap:8px}.vf-header label{flex:1 1 30%;min-width:0}
+  .vf-header .vf-select{flex:1;min-width:0;max-width:100%}}
