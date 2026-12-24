@@ -2,6 +2,12 @@
 // PDF via pdf.js, DOCX via mammoth, TXT/MD natively. Parsers load lazily.
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 export async function extractText(file: File): Promise<string> {
+  // A hung parser worker must not freeze the upload forever.
+  return Promise.race([extractTextInner(file),
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error('i18n:errNoText')), 45000))]);
+}
+async function extractTextInner(file: File): Promise<string> {
   if (file.size > MAX_FILE_BYTES) throw new Error('i18n:errFileTooLarge');
   const name = file.name.toLowerCase();
   let text = '';

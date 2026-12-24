@@ -62,23 +62,27 @@ export default function BasketballUpload({ t, lang, busy, onFile }: Props) {
       const y = fromY ?? window.innerHeight - 140;
       ball.style.display = 'block';
       try {
-        await ball.animate([
+        // iOS Safari / hidden tab can pause WAAPI so .finished never
+        // resolves — race a timeout so saving can never get stuck.
+        await Promise.race([ball.animate([
           { transform: `translate(${x - 17}px, ${y - 17}px) scale(1)`, opacity: 1 },
           { transform: `translate(${(x + h.x) / 2 - 17}px, ${Math.min(y, h.y) - 180}px) scale(.9)`, opacity: 1 },
           { transform: `translate(${h.x - 17}px, ${h.y - 10}px) scale(.55)`, opacity: 1 },
           { transform: `translate(${h.x - 17}px, ${h.y + 46}px) scale(.5)`, opacity: 0 },
-        ], { duration: 750, easing: 'cubic-bezier(.2,.7,.3,1)' }).finished;
+        ], { duration: 750, easing: 'cubic-bezier(.2,.7,.3,1)' }).finished,
+          new Promise(r => setTimeout(r, 950))]);
       } catch { /* animation cancelled: save still proceeds */ }
       ball.style.display = 'none';
     }
     setProgress(35);
-    const ok = await onFile(file); // on-device parse + encrypt + store
-    if (ok) {
-      setCount(c => c + 1); setSaved(true); setProgress(100); setStaged(null);
-    } else {
-      setProgress(0); // keep staged card so user can retry / read the error
-    }
-    setShooting(false);
+    try {
+      const ok = await onFile(file); // on-device parse + encrypt + store
+      if (ok) {
+        setCount(c => c + 1); setSaved(true); setProgress(100); setStaged(null);
+      } else {
+        setProgress(0); // keep staged card so user can retry / read the error
+      }
+    } finally { setShooting(false); }
   }
 
   const step = saved && !staged ? 3 : staged ? 2 : 1;
