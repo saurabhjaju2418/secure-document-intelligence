@@ -2,6 +2,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import './index.css';
+import './liquid-glass.css'; // liquid-glass screen layer over index.css tokens
 import { designPlatform, initNative, isNativeApp } from './native';
 import { applyTheme, initialTheme } from './theme';
 document.documentElement.dataset.platform = designPlatform();

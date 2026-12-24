@@ -172,5 +172,6 @@
   "hintPasteFirst": "Collez d'abord du texte.",
   "stepReview": "Vérifier",
   "clearSearch": "Effacer la recherche",
-  "noAuditYet": "Aucune activité pour l'instant — téléversez ou recherchez, ce sera enregistré ici."
+  "noAuditYet": "Aucune activité pour l'instant — téléversez ou recherchez, ce sera enregistré ici.",
+  "cancel": "Cancel"
 }

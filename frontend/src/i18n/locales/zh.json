@@ -172,5 +172,6 @@
   "hintPasteFirst": "请先粘贴一些文本。",
   "stepReview": "检查",
   "clearSearch": "清除搜索",
-  "noAuditYet": "尚无活动——上传或搜索后将记录在此处。"
+  "noAuditYet": "尚无活动——上传或搜索后将记录在此处。",
+  "cancel": "Cancel"
 }

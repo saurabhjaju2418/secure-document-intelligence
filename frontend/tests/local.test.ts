@@ -120,3 +120,22 @@ test('theme: Current/System/Dark/Day options, default Current (original), labels
       assert.ok(m[k]?.trim().length > 0, `${code}:${k}`);
   }
 });
+
+import { readFileSync } from 'node:fs';
+test('liquid glass: reusable tokens, fallbacks, prior fixes preserved', () => {
+  const css = readFileSync(new URL('../src/liquid-glass.css', import.meta.url), 'utf8');
+  for (const needle of ['--vf-glass-blur', '.vf-glass', '.vf-glass-strong',
+    '.vf-glass-control', 'backdrop-filter:blur(var(--vf-glass-blur))',
+    'prefers-reduced-transparency', 'prefers-contrast:more',
+    'forced-colors:active', 'prefers-reduced-motion:reduce',
+    'html[data-theme="dark"]', 'html[data-theme="day"]', 'html[data-gem]'])
+    assert.ok(css.includes(needle), needle);
+  const main = readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8');
+  assert.ok(main.indexOf("liquid-glass.css") > main.indexOf("index.css"));
+  // Do-not-regress guards: 950ms upload race, lock timeout, SW v3.
+  assert.ok(readFileSync(new URL('../src/BasketballUpload.tsx', import.meta.url), 'utf8')
+    .includes('setTimeout(r, 950)'));
+  assert.ok(readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8').includes('6000'));
+  assert.ok(readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8')
+    .includes("docintel-shell-v4"));
+});

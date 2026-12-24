@@ -2,7 +2,7 @@
 // never fetched, cached here, or sent anywhere.
 // Navigation is network-first so new versions reach users immediately;
 // hashed static assets are cache-first for offline use.
-const CACHE = 'docintel-shell-v3';
+const CACHE = 'docintel-shell-v4';
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/'])).then(() => self.skipWaiting()));
 });

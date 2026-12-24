@@ -28,9 +28,9 @@ export default function App() {
   const t = useMemo(() => makeTranslate(lang), [lang]);
   useEffect(() => { applyLanguage(lang); saveLanguage(lang); }, [lang]);
   const languagePicker = (
-    <label className="flex items-center gap-2 text-sm text-slate-300">
+    <label className="vf-picker">
       <span aria-hidden="true">🌐</span>
-      <span>{t('language')}</span>
+      <span className="vf-picker-label">{t('language')}</span>
       <select aria-label={t('language')} className="vf-select"
         value={lang} onChange={e => setLang(e.target.value)}>
         {LANGUAGES.map(l => <option key={l.code} value={l.code}>{l.nativeName}</option>)}
@@ -42,9 +42,9 @@ export default function App() {
   const [gem, setGem] = useState<string>(() => initialGem());
   useEffect(() => { applyGem(gem); }, [gem]);
   const gemPicker = (
-    <label className="flex items-center gap-2 text-sm text-slate-300">
+    <label className="vf-picker">
       <span aria-hidden="true">💎</span>
-      <span>{t('gemTheme')}</span><select aria-label={t('gemTheme')} className="vf-select" value={gem}
+      <span className="vf-picker-label">{t('gemTheme')}</span><select aria-label={t('gemTheme')} className="vf-select" value={gem}
         onChange={e => setGem(e.target.value)}>
         <option value="default">Default</option>
         {GEM_THEMES.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
@@ -52,9 +52,9 @@ export default function App() {
     </label>);
   const THEME_KEYS = { current: 'themeCurrent', system: 'themeSystem', dark: 'themeDark', day: 'themeDay' } as const;
   const themePicker = (
-    <label className="flex items-center gap-2 text-sm text-slate-300">
+    <label className="vf-picker">
       <span aria-hidden="true">🎨</span>
-      <span>{t('theme')}</span>
+      <span className="vf-picker-label">{t('theme')}</span>
       <select aria-label={t('theme')} className="vf-select"
         value={theme} onChange={e => setTheme(e.target.value as ThemeChoice)}>
         {THEME_CHOICES.map(c => <option key={c} value={c}>{t(THEME_KEYS[c])}</option>)}
@@ -75,6 +75,22 @@ export default function App() {
   const [catChoice, setCatChoice] = useState('Auto-detect'); const [customCat, setCustomCat] = useState('');
   const [expiry, setExpiry] = useState(''); const [deadlineType, setDeadlineType] = useState('auto'); const [familyMember, setFamilyMember] = useState('');
   const importRef = useRef<HTMLInputElement>(null);
+  // In-app confirm (native window.confirm is untestable / blocked in
+  // some webviews): destructive actions ask here, testable by label.
+  const [confirmBox, setConfirmBox] = useState<{ message: string; confirmLabel: string;
+    run: () => Promise<void>; onCancel?: () => void } | null>(null);
+  const confirmDialog = confirmBox && (
+    <div className="vf-confirm-backdrop" onClick={() => { confirmBox.onCancel?.(); setConfirmBox(null); }}>
+      <div className="vf-confirm" role="alertdialog" aria-modal="true" aria-label={confirmBox.message}
+        onClick={e => e.stopPropagation()}>
+        <p>{confirmBox.message}</p>
+        <div className="vf-confirm-actions">
+          <button type="button" className={ghost} autoFocus onClick={() => { confirmBox.onCancel?.(); setConfirmBox(null); }}>{t('cancel')}</button>
+          <button type="button" className="vf-btn vf-btn-danger" disabled={busy}
+            onClick={() => { const run = confirmBox.run; setConfirmBox(null); void run(); }}>{confirmBox.confirmLabel}</button>
+        </div>
+      </div>
+    </div>);
   const showErr = (e: unknown) => setErr(localizeError(t, e instanceof Error ? e.message : String(e)));
 
   useEffect(() => { let live = true;
@@ -156,7 +172,12 @@ export default function App() {
     setMsg(t('msgSaved', { title: doc.title, category: categoryLabel(t, category) }));
   }
   async function handleFile(file: File): Promise<boolean> {
-    if (file.size > 5 * 1024 * 1024 && !window.confirm(t('confirmLargeFile', { size: formatBytes(file.size) }))) return false;
+    if (file.size > 5 * 1024 * 1024) {
+      const ok = await new Promise<boolean>(resolve => setConfirmBox({
+        message: t('confirmLargeFile', { size: formatBytes(file.size) }), confirmLabel: t('saveText'),
+        run: async () => resolve(true), onCancel: () => resolve(false) }));
+      if (!ok) return false;
+    }
     return act(async () => addDocument(file.name, file.type || 'application/octet-stream', file.size,
       await extractText(file), new Uint8Array(await file.arrayBuffer())));
   }
@@ -188,13 +209,13 @@ export default function App() {
       setMsg(t('msgImported', { count: n.toLocaleString(lang) }));
     });
   }
-  async function doDeleteAll() {
-    if (!window.confirm(t('confirmDeleteAll'))) return;
-    await act(async () => { await deleteAllData(); lock(); setHasVault(false); setMsg(t('msgDeletedAll')); });
+  function doDeleteAll() {
+    setConfirmBox({ message: t('confirmDeleteAll'), confirmLabel: t('deleteAll'),
+      run: async () => { await act(async () => { await deleteAllData(); lock(); setHasVault(false); setMsg(t('msgDeletedAll')); }); } });
   }
 
   if (!key) return (
-    <main className="vf-lock" aria-busy={busy}><div className="vf-lock-card">
+    <main className="vf-lock" aria-busy={busy}>{confirmDialog}<div className="vf-lock-card">
       <div className="vf-pickers">{gemPicker}{themePicker}{languagePicker}</div>
       <div className="vf-lock-mark" aria-hidden="true">🔐</div><h1 className="vf-large-title">{t('appTitle')}</h1>
       <p className="vf-tagline">{t('tagline')}</p>
@@ -233,7 +254,7 @@ export default function App() {
   const storage = storageMb === null ? t('storageUnavailable')
     : t('storageUsed', { mb: storageMb.toLocaleString(lang) });
   return (
-    <main className="vf-shell" id="vault" aria-busy={busy}>
+    <main className="vf-shell" id="vault" aria-busy={busy}>{confirmDialog}
       {busy && <div className="vf-busy-pill"><GlassLoader small label={t('working')} /><span>{t('working')}</span></div>}
       <header className="vf-header">
         <h1 className="vf-title">🔐 {t('workspace')}</h1>
@@ -376,7 +397,7 @@ export default function App() {
           </div>
           <div className="vf-danger-zone">
             <button className="vf-btn vf-btn-danger" disabled={busy}
-              onClick={() => { if (window.confirm(t('confirmDeleteDoc', { title: d.title }))) void act(async () => { await deleteDoc(d.id); await log('DOCUMENT_DELETED', d.title); }); }}>{t('delete')}</button>
+              onClick={() => setConfirmBox({ message: t('confirmDeleteDoc', { title: d.title }), confirmLabel: t('delete'), run: async () => { await act(async () => { await deleteDoc(d.id); await log('DOCUMENT_DELETED', d.title); }); } })}>{t('delete')}</button>
           </div>
           </div></div></details>}
         </article>)}

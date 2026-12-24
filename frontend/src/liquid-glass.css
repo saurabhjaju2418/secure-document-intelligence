@@ -1,0 +1,301 @@
+/*
+ * VaultFind liquid-glass screen system (original code, presentation only).
+ * Reusable tokens + components layered over index.css: every surface —
+ * lock card, header, cards, document rows, pickers, inputs, chips,
+ * segments, alerts, badges, upload zone, busy pill and bottom nav —
+ * becomes near-transparent glass over a vivid aurora background that
+ * follows the active theme (Current/System/Dark/Day) and gem accent.
+ * Documents never leave the device; nothing here touches vault logic,
+ * the lock timeout, the 950ms upload-animation race, or the SW cache.
+ *
+ * Contrast rule: glass tints are mixed from the theme surface colour at
+ * >=62% so existing text tokens keep readable contrast in every
+ * theme/gem; controls sit on stronger glass than large cards.
+ * Fallbacks: no backdrop-filter -> near-opaque surface; reduced
+ * transparency / more contrast -> opaque; forced colors -> system.
+ */
+:root{
+  --vf-glass-blur:18px;
+  --vf-glass-sat:1.7;
+  --vf-glass-tint:64%;          /* large cards: most see-through */
+  --vf-glass-strong-tint:78%;   /* header / nav / lock / modals */
+  --vf-glass-control-tint:72%;  /* inputs / pickers / chips */
+  --vf-glass-edge:rgba(255,255,255,.55);
+  --vf-glass-edge-soft:rgba(255,255,255,.28);
+  --vf-glass-specular:rgba(255,255,255,.5);
+  --vf-glass-shadow:0 18px 44px rgba(10,30,24,.16),0 4px 14px rgba(10,30,24,.10);
+  --vf-glass-inner:inset 0 1px 0 var(--vf-glass-specular),
+    inset 0 -1px 0 rgba(255,255,255,.14),
+    inset 1px 0 0 rgba(255,255,255,.16);
+  --vf-aurora-a:var(--vf-gem-accent,var(--vf-primary));
+  --vf-aurora-b:var(--vf-gem-accent2,var(--vf-primary-container));
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --vf-glass-tint:58%; --vf-glass-strong-tint:72%; --vf-glass-control-tint:66%;
+    --vf-glass-edge:rgba(255,255,255,.30);
+    --vf-glass-edge-soft:rgba(255,255,255,.16);
+    --vf-glass-specular:rgba(255,255,255,.30);
+    --vf-glass-shadow:0 20px 48px rgba(0,0,0,.52),0 4px 16px rgba(0,0,0,.38);
+  }
+}
+html[data-theme="day"]{
+  --vf-glass-tint:64%; --vf-glass-strong-tint:78%; --vf-glass-control-tint:72%;
+  --vf-glass-edge:rgba(255,255,255,.55); --vf-glass-edge-soft:rgba(255,255,255,.28);
+  --vf-glass-specular:rgba(255,255,255,.5);
+  --vf-glass-shadow:0 18px 44px rgba(10,30,24,.16),0 4px 14px rgba(10,30,24,.10);
+}
+html[data-theme="dark"]{
+  --vf-glass-tint:58%; --vf-glass-strong-tint:72%; --vf-glass-control-tint:66%;
+  --vf-glass-edge:rgba(255,255,255,.30); --vf-glass-edge-soft:rgba(255,255,255,.16);
+  --vf-glass-specular:rgba(255,255,255,.30);
+  --vf-glass-shadow:0 20px 48px rgba(0,0,0,.52),0 4px 16px rgba(0,0,0,.38);
+}
+
+/* ---- Vivid background seen through the glass (static, no looping) ---- */
+html{overflow-x:clip}
+body{overflow-x:clip;background:var(--vf-bg)}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(58rem 34rem at 88% -12%,
+      color-mix(in srgb,var(--vf-aurora-a) 46%,transparent),transparent 62%),
+    radial-gradient(46rem 32rem at -14% 12%,
+      color-mix(in srgb,var(--vf-aurora-b) 52%,transparent),transparent 60%),
+    radial-gradient(40rem 30rem at 72% 108%,
+      color-mix(in srgb,var(--vf-aurora-a) 34%,transparent),transparent 64%),
+    radial-gradient(30rem 22rem at 18% 88%,
+      color-mix(in srgb,var(--vf-aurora-b) 38%,transparent),transparent 62%),
+    linear-gradient(155deg,
+      color-mix(in srgb,var(--vf-aurora-b) 20%,var(--vf-bg)),
+      var(--vf-bg) 46%,
+      color-mix(in srgb,var(--vf-aurora-a) 16%,var(--vf-bg)));
+}
+/* Gem choice recolours the whole aurora + glass edge, not just buttons. */
+html[data-gem] body{background:var(--vf-bg)}
+html[data-gem]{--vf-glass-edge:color-mix(in srgb,var(--vf-gem-accent) 42%,rgba(255,255,255,.5))}
+
+/* ---- Reusable glass components ---- */
+.vf-glass,.vf-card,.vf-doc,.vf-lock-card,.bb-card{
+  background:
+    linear-gradient(145deg,var(--vf-glass-edge-soft),transparent 42%),
+    color-mix(in srgb,var(--vf-surface) var(--vf-glass-tint),transparent);
+  border:1px solid var(--vf-glass-edge);
+  box-shadow:var(--vf-glass-inner),var(--vf-glass-shadow);
+}
+.vf-glass-strong,.vf-header,.vf-busy-pill{
+  background:
+    linear-gradient(145deg,var(--vf-glass-edge-soft),transparent 45%),
+    color-mix(in srgb,var(--vf-surface) var(--vf-glass-strong-tint),transparent);
+  border:1px solid var(--vf-glass-edge);
+  box-shadow:var(--vf-glass-inner),var(--vf-glass-shadow);
+}
+.vf-glass-control,.vf-input,.vf-select,.vf-segment,.vf-chip,.vf-badge,
+.vf-status-pill,.vf-btn-tonal,.bb-zone{
+  background:
+    linear-gradient(160deg,var(--vf-glass-edge-soft),transparent 55%),
+    color-mix(in srgb,var(--vf-surface) var(--vf-glass-control-tint),transparent);
+  border:1px solid var(--vf-glass-edge-soft);
+  box-shadow:inset 0 1px 0 var(--vf-glass-specular);
+  color:var(--vf-text);
+}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  .vf-glass,.vf-card,.vf-doc,.vf-lock-card,.bb-card,
+  .vf-glass-strong,.vf-header,.vf-busy-pill,.vf-bottom-nav,
+  .vf-glass-control,.vf-input,.vf-select,.vf-segment,.vf-chip,
+  .vf-badge,.vf-status-pill,.vf-btn-tonal,.bb-zone,.vf-alert,.gl-tile{
+    -webkit-backdrop-filter:blur(var(--vf-glass-blur)) saturate(var(--vf-glass-sat));
+    backdrop-filter:blur(var(--vf-glass-blur)) saturate(var(--vf-glass-sat));
+  }
+  .vf-header,.vf-bottom-nav,.vf-lock-card{
+    -webkit-backdrop-filter:blur(24px) saturate(1.85);
+    backdrop-filter:blur(24px) saturate(1.85);
+  }
+}
+/* No backdrop-filter support: stay near-opaque so text never sits on aurora. */
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  .vf-card,.vf-doc,.vf-lock-card,.bb-card,.vf-header,.vf-busy-pill,
+  .vf-input,.vf-select,.vf-segment,.vf-chip,.vf-badge,.vf-status-pill,
+  .vf-btn-tonal,.bb-zone{
+    background:color-mix(in srgb,var(--vf-surface) 94%,transparent);
+  }
+}
+
+/* Lock screen: aurora shows through, card is strong glass (no heavy scrim). */
+.vf-lock::before{
+  background:color-mix(in srgb,var(--vf-bg) 22%,transparent);
+  -webkit-backdrop-filter:blur(6px) saturate(1.3);
+  backdrop-filter:blur(6px) saturate(1.3);
+}
+.vf-lock-mark{
+  background:
+    linear-gradient(145deg,var(--vf-glass-specular),transparent 55%),
+    color-mix(in srgb,var(--vf-primary-container) 68%,transparent);
+  border:1px solid var(--vf-glass-edge);
+  box-shadow:var(--vf-glass-inner),0 10px 26px rgba(0,0,0,.16);
+}
+
+/* Selected states stay unmistakable on glass (fill + underline kept). */
+.vf-segment-on,.vf-chip-on{
+  background:
+    linear-gradient(160deg,rgba(255,255,255,.28),transparent 55%),
+    color-mix(in srgb,var(--vf-primary) 88%,transparent);
+  color:var(--vf-on-primary);border-color:var(--vf-glass-edge);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 20px rgba(0,0,0,.18);
+}
+.vf-btn-primary{
+  background:
+    linear-gradient(160deg,rgba(255,255,255,.30),transparent 52%),
+    color-mix(in srgb,var(--vf-primary) 90%,transparent);
+  border:1px solid var(--vf-glass-edge-soft);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 24px rgba(0,0,0,.18);
+}
+.vf-btn-danger{
+  background:
+    linear-gradient(160deg,var(--vf-glass-edge-soft),transparent 55%),
+    color-mix(in srgb,var(--vf-error-container) 76%,transparent);
+  border:1px solid color-mix(in srgb,var(--vf-error) 38%,transparent);
+  box-shadow:inset 0 1px 0 var(--vf-glass-specular);
+}
+.vf-status-pill{
+  background:
+    linear-gradient(160deg,var(--vf-glass-edge-soft),transparent 55%),
+    color-mix(in srgb,var(--vf-primary-container) 74%,transparent);
+  color:var(--vf-on-primary-container);
+}
+.vf-badge{color:var(--vf-text)}
+.vf-alert{
+  border:1px solid var(--vf-glass-edge-soft);
+  box-shadow:inset 0 1px 0 var(--vf-glass-specular);
+}
+.vf-alert-error{background:color-mix(in srgb,var(--vf-error-container) 80%,transparent)}
+.vf-alert-ok{background:color-mix(in srgb,var(--vf-primary-container) 80%,transparent)}
+.text-amber-300,.bg-amber-950{
+  background:color-mix(in srgb,var(--vf-warning-container) 82%,transparent);
+}
+.bg-slate-800{
+  background:color-mix(in srgb,var(--vf-surface) var(--vf-glass-control-tint),transparent);
+  border:1px solid var(--vf-glass-edge-soft);
+}
+.vf-skeleton i{
+  background:linear-gradient(100deg,
+    color-mix(in srgb,var(--vf-surface) 55%,transparent) 40%,
+    color-mix(in srgb,var(--vf-surface) 88%,transparent) 50%,
+    color-mix(in srgb,var(--vf-surface) 55%,transparent) 60%);
+  background-size:200% 100%;
+}
+.vf-steps li span{
+  background:color-mix(in srgb,var(--vf-surface) var(--vf-glass-control-tint),transparent);
+  box-shadow:inset 0 1px 0 var(--vf-glass-specular);
+}
+.vf-steps .vf-step-done span{background:var(--vf-primary);color:var(--vf-on-primary)}
+
+/* Pickers/inputs: native dropdown list stays opaque + readable. */
+.vf-select option{background:var(--vf-surface);color:var(--vf-text)}
+.vf-input::placeholder{color:var(--vf-secondary);opacity:1}
+.vf-input:focus,.vf-select:focus{
+  background:color-mix(in srgb,var(--vf-surface) 88%,transparent);
+}
+
+/* Upload zone keeps its basketball identity, now on glass. */
+.bb-zone{border-style:dashed;border-width:2px}
+.bb-hot{
+  background:
+    linear-gradient(160deg,rgba(255,255,255,.22),transparent 55%),
+    color-mix(in srgb,#ff7a1a 18%,transparent);
+  border-color:#ff7a1a;
+}
+.bb-board{background:color-mix(in srgb,var(--vf-surface) 42%,transparent)}
+
+/* Android gets the same glass (radii/targets from index.css unchanged). */
+html[data-platform="android"] .vf-card,
+html[data-platform="android"] .vf-doc,
+html[data-platform="android"] .vf-lock-card,
+html[data-platform="android"] .vf-header{
+  border:1px solid var(--vf-glass-edge);
+  background:
+    linear-gradient(145deg,var(--vf-glass-edge-soft),transparent 42%),
+    color-mix(in srgb,var(--vf-surface) var(--vf-glass-strong-tint),transparent);
+  box-shadow:var(--vf-glass-inner),var(--vf-glass-shadow);
+}
+@media (max-width:760px){
+  .vf-bottom-nav{
+    background:
+      linear-gradient(160deg,var(--vf-glass-edge-soft),transparent 50%),
+      color-mix(in srgb,var(--vf-surface) var(--vf-glass-strong-tint),transparent);
+    border:1px solid var(--vf-glass-edge);
+    box-shadow:var(--vf-glass-inner),0 16px 38px rgba(0,0,0,.30);
+  }
+  html[data-platform="android"] .vf-bottom-nav{
+    border-top:1px solid var(--vf-glass-edge);
+    background:
+      linear-gradient(160deg,var(--vf-glass-edge-soft),transparent 50%),
+      color-mix(in srgb,var(--vf-surface) var(--vf-glass-strong-tint),transparent);
+  }
+  .vf-tab-bubble{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),
+    inset 0 -1px 0 rgba(255,255,255,.18),0 6px 18px rgba(0,0,0,.22)}
+  .vf-shell,.vf-lock{max-width:100vw}
+  .vf-card,.vf-doc,.vf-lock-card{max-width:100%}
+}
+
+/* Accessibility fallbacks win over glass. */
+@media (prefers-reduced-transparency:reduce){
+  body::before{background:var(--vf-bg)}
+  .vf-card,.vf-doc,.vf-lock-card,.bb-card,.vf-header,.vf-busy-pill,
+  .vf-bottom-nav,.vf-input,.vf-select,.vf-segment,.vf-chip,.vf-badge,
+  .vf-status-pill,.vf-btn-tonal,.bb-zone,.vf-alert,.gl-tile{
+    background:var(--vf-surface);
+    -webkit-backdrop-filter:none;backdrop-filter:none;
+  }
+  .vf-input,.vf-select,.vf-segment,.vf-chip,.bb-zone{background:var(--vf-surface-2)}
+}
+@media (prefers-contrast:more){
+  :root{--vf-glass-tint:92%;--vf-glass-strong-tint:96%;--vf-glass-control-tint:94%;
+    --vf-glass-edge:var(--vf-secondary);--vf-glass-edge-soft:var(--vf-secondary)}
+  body::before{opacity:.35}
+}
+@media (forced-colors:active){
+  body::before{display:none}
+  .vf-card,.vf-doc,.vf-lock-card,.vf-header,.vf-bottom-nav,.vf-busy-pill,
+  .vf-input,.vf-select,.vf-segment,.vf-chip,.vf-badge,.bb-zone,.bb-card{
+    background:Canvas;color:CanvasText;border:1px solid CanvasText;
+    -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  .vf-card,.vf-doc,.vf-lock-card,.vf-alert,.bb-card,.vf-busy-pill{animation:none}
+}
+
+/* Phone defect fixes (user test at 500px): pickers, passphrase, hoop.
+   Pickers: label above a full-width select so the chosen value is never
+   blank/truncated; three across only when there is real room. */
+.vf-picker{display:flex;flex-direction:column;align-items:stretch;gap:4px;
+  min-width:0;font-size:14px;color:var(--vf-text)}
+.vf-picker-label{font-weight:700;white-space:nowrap}
+.vf-picker .vf-select{width:100%;min-width:0;max-width:100%;flex:none;
+  text-overflow:ellipsis;color:var(--vf-text)}
+.vf-pickers{grid-template-columns:1fr}
+@media (min-width:560px){.vf-pickers{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){
+  .vf-header .vf-picker{flex:1 1 100%}
+  .vf-header .vf-select{flex:none;width:100%;max-width:100%}
+}
+/* Passphrase: toggle sits beside the input, never over its text. */
+.vf-pass-wrap{display:flex;gap:8px;align-items:stretch;margin-top:12px}
+.vf-pass-wrap .vf-input{flex:1;min-width:0;width:auto;margin-top:0;padding-inline-end:14px}
+.vf-pass-toggle{position:static;transform:none;flex:none;white-space:nowrap;
+  border:1px solid var(--vf-glass-edge-soft);border-radius:var(--vf-radius-control);
+  background:color-mix(in srgb,var(--vf-surface) var(--vf-glass-control-tint),transparent)}
+/* Hoop: zone reserves the hoop's full height so board/rim/net never clip. */
+.bb-zone{padding-bottom:132px}
+.bb-hoop{bottom:10px}
+.bb-board{height:48px}
+.bb-net{height:28px}
+/* In-app confirm dialog (replaces native confirm for deletes). */
+.vf-confirm-backdrop{position:fixed;inset:0;z-index:80;display:grid;place-items:center;
+  padding:20px;background:rgba(0,0,0,.45)}
+.vf-confirm{width:100%;max-width:400px;border-radius:20px;padding:22px;color:var(--vf-text);
+  background:color-mix(in srgb,var(--vf-surface) 92%,transparent);
+  border:1px solid var(--vf-glass-edge);box-shadow:var(--vf-glass-shadow)}
+.vf-confirm p{margin:0;font-size:16px;line-height:1.45}
+.vf-confirm-actions{display:flex;gap:12px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}

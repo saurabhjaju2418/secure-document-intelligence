@@ -172,5 +172,6 @@
   "hintPasteFirst": "Paste some text first.",
   "stepReview": "Review",
   "clearSearch": "Clear search",
-  "noAuditYet": "No activity yet — upload or search and it will be recorded here."
+  "noAuditYet": "No activity yet — upload or search and it will be recorded here.",
+  "cancel": "Cancel"
 }

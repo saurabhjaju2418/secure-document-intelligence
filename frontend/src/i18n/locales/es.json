@@ -172,5 +172,6 @@
   "hintPasteFirst": "Pega primero algo de texto.",
   "stepReview": "Revisar",
   "clearSearch": "Borrar búsqueda",
-  "noAuditYet": "Aún no hay actividad: sube o busca y quedará registrado aquí."
+  "noAuditYet": "Aún no hay actividad: sube o busca y quedará registrado aquí.",
+  "cancel": "Cancel"
 }

@@ -172,5 +172,6 @@
   "hintPasteFirst": "Füge zuerst etwas Text ein.",
   "stepReview": "Prüfen",
   "clearSearch": "Suche löschen",
-  "noAuditYet": "Noch keine Aktivität — lade etwas hoch oder suche, es wird hier aufgezeichnet."
+  "noAuditYet": "Noch keine Aktivität — lade etwas hoch oder suche, es wird hier aufgezeichnet.",
+  "cancel": "Cancel"
 }
