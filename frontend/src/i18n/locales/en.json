@@ -174,5 +174,21 @@
   "clearSearch": "Clear search",
   "noAuditYet": "No activity yet — upload or search and it will be recorded here.",
   "cancel": "Cancel",
-  "errVaultExists": "A vault already exists on this device. Reload the page and unlock it with its passphrase — creating a new one would orphan your documents."
+  "errVaultExists": "A vault already exists on this device. Reload the page and unlock it with its passphrase — creating a new one would orphan your documents.",
+  "helpTitle": "Help — what is VaultFind, in simple words",
+  "helpWhat": "VaultFind is a private locker on this device for your important papers — passport, Emirates ID, Aadhaar, PAN, visa, medical reports, bank and property documents. You keep them in one place, find any paper quickly by searching a word, and get reminded before a document expires. Your documents never leave this device: there is no account and nothing is uploaded anywhere.",
+  "helpWho": "Who uses it: anyone who has to find an important document in a hurry — for example people living in the UAE or India with ID, visa, tenancy (Ejari), insurance and family papers. On this device you can switch between Admin (sees everything), Editor (can add documents) and Viewer (read-only, only shared documents) profiles; these profiles exist only on this device.",
+  "helpStepsTitle": "How to use it, step by step",
+  "helpStep1": "Create a passphrase (8 or more characters) and remember it. It is the only key to your locker — if you forget it, nobody can recover your documents, by design.",
+  "helpStep2": "Add a document: choose a PDF, DOCX, TXT or MD file (up to 10 MB), or paste text. The file is read on this device only — it is not uploaded.",
+  "helpStep3": "Check the suggested category (for example Government, Medical or Travel) and add an expiry date if the document has one, so VaultFind can remind you before it expires.",
+  "helpStep4": "To find a paper later, type a word from it in Search — for example “passport” or “Ejari”. Results show exactly which document and which part matched.",
+  "helpStep5": "Open the document to download the original file back, exactly as you added it.",
+  "helpStep6": "Export an encrypted backup and keep it somewhere safe, then lock the vault when you are done. The backup is still protected by your passphrase and can be imported on another device by you.",
+  "helpExampleTitle": "One example",
+  "helpExample": "Your landlord asks for a copy of your passport and your Ejari tenancy certificate, and the Ejari expires next month. Instead of searching chat messages and folders, you unlock VaultFind, search “Ejari”, download the original file, and send it. The deadline list had already warned you that the Ejari was expiring soon, so you renew it in time.",
+  "helpBackgroundTitle": "What happens in the background, in simple words",
+  "helpBackground": "When you add a file, your browser reads it on this device and takes out its text. Everything — the file, its name and its text — is then locked with a key made from your passphrase (this locking is called encryption) and stored only in this browser’s storage on this device. Searching also happens on the device. No document, filename or text is sent to any server, and the app works offline after it has loaded once. Two honest warnings: clearing this browser’s site data deletes the vault, so keep an encrypted backup; and scanned photo-only PDFs cannot be read yet, because there is no scan-reading (OCR) yet.",
+  "helpApi": "About /api/v1, in simple words: the live VaultFind app calls no document server at all, so there is nothing to connect to. The /api/v1 address (version 1 of the connection rules; older /api addresses still work) applies only to an optional backend kept in the code for reference, which the live app does not use.",
+  "helpLangNote": "This guide is in English for now. If you picked another language above, the rest of the screen uses it where translated and this guide stays in English until it is translated. English is always the starting language; VaultFind never switches language on its own."
 }

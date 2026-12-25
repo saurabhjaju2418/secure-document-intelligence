@@ -21,6 +21,54 @@ app works offline after first load.
 > semantic search will also run **on-device** (local embeddings model in the
 > browser). No OCR for scans yet. See [ROADMAP.md](ROADMAP.md).
 
+## In simple words (no technical background needed)
+
+**What is VaultFind for?** It is a private locker **on your own device** for
+important papers — passport, Emirates ID, Aadhaar, PAN, visa, medical
+reports, bank and property documents. You keep them in one place, find any
+paper quickly by searching a word, download the original file back exactly as
+you added it, and get reminded before a document expires. Your documents
+never leave this device: there is no account and nothing is uploaded
+anywhere.
+
+**Who uses it?** Anyone who has to find an important document in a hurry —
+for example people living in the UAE or India with ID, visa, tenancy
+(Ejari), insurance and family papers. On one device you can switch between
+Admin (sees everything), Editor (can add documents) and Viewer (read-only,
+only shared documents) profiles; these profiles exist only on that device.
+
+**How to use it, step by step:**
+
+1. Open [vaultfind.pages.dev](https://vaultfind.pages.dev) and create a
+   passphrase (8 or more characters). Remember it — it is the only key, and
+   if you forget it nobody can recover your documents, by design.
+2. Add a document: a PDF, DOCX, TXT or MD file (up to 10 MB), or paste text.
+   The file is read on your device only; it is not uploaded.
+3. Check the suggested category and add an expiry date if the document has
+   one, so you get reminded before it expires.
+4. Later, search a word from the paper — for example “passport” or “Ejari” —
+   and open the matching document to download the original.
+5. Export an encrypted backup and keep it somewhere safe, then lock the
+   vault when you are done.
+
+**One example:** your landlord asks for a copy of your passport and your
+Ejari tenancy certificate, and the Ejari expires next month. Instead of
+searching chat messages and folders, you unlock VaultFind, search “Ejari”,
+download the original file and send it — and the deadline list had already
+warned you about the expiry, so you renew it in time.
+
+**What happens in the background, in simple words:** your browser reads the
+file on your device and takes out its text. Everything — file, name and
+text — is locked with a key made from your passphrase (encryption) and
+stored only in this browser’s storage on this device. Searching also happens
+on the device, and the app works offline after it has loaded once. Two
+honest warnings: clearing the browser’s site data deletes the vault (keep an
+encrypted backup), and scanned photo-only PDFs cannot be read yet (no OCR
+yet).
+
+The same guide is inside the app: open **Help — what is VaultFind, in simple
+words** on the lock screen or above the Privacy section.
+
 ## How it works
 
 - **Parse in browser:** PDF via pdf.js, DOCX via mammoth, TXT/MD natively (max 10 MB/file). Scanned/no-text PDFs are rejected honestly.
@@ -110,6 +158,11 @@ import it in `frontend/src/i18n/index.ts` and add one line each to
 fall back to English, so partial translations work.
 
 ## API versioning
+
+In simple words: the live VaultFind app calls no document server at all, so
+there is nothing to connect to. The `/api/v1` address — version 1 of the
+connection rules, with older `/api` addresses still working — applies only
+to the optional backend below, which the live app does not use.
 
 The optional backend HTTP API is versioned in the URL path. The canonical base is **`/api/v1`**
 (e.g. `GET /api/v1/documents`, `POST /api/v1/documents/upload`). The older unversioned `/api/...`

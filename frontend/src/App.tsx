@@ -8,6 +8,7 @@ import { downloadOriginal } from './native';
 import { applyLanguage, categoryLabel, initialLanguage, LANGUAGES, localizeError,
   makeTranslate, saveLanguage } from './i18n';
 import BasketballUpload from './BasketballUpload';
+import HelpSection from './HelpSection';
 import GlassLoader from './GlassLoader';
 import { applyTheme, initialTheme, saveTheme, THEME_CHOICES, type ThemeChoice } from './theme';
 import { GEM_THEMES, applyGem, initialGem } from './gem-themes';
@@ -301,6 +302,7 @@ export default function App() {
         </form>
         <p className="text-xs text-amber-300 mt-4">{t('forgotWarn')}</p>
       </>}
+      <div className="mt-4 text-left"><HelpSection t={t} className="" /></div>
     </div></main>);
 
   const allVisible = docs.filter(d => visibleTo(d, profile));
@@ -471,6 +473,8 @@ export default function App() {
           </div></div></details>}
         </article>)}
       </section>
+
+      <HelpSection t={t} />
 
       <section className={card} id="privacy"><h2 className="vf-section-title">{t('privacyTitle')}</h2>
         <ul className="text-sm text-slate-300 mt-2 space-y-1 list-disc ps-5">
