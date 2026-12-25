@@ -1,0 +1,19 @@
+# OPTIONAL. Only works with an ingress controller in the cluster;
+# otherwise use kubectl port-forward (see guide). Local name only —
+# add "127.0.0.1 vaultfind.local" to your hosts file for local testing.
+# Frontend only: there is no public document API to route to.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: vaultfind
+  namespace: vaultfind
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: vaultfind.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: { name: vaultfind-frontend, port: { number: 80 } }

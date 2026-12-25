@@ -1,0 +1,74 @@
+# VaultFind CI — READY TO ACTIVATE, not active yet.
+# Why is this not in .github/workflows/? The Muse GitHub App cannot push
+# workflow files, so this file is parked here on purpose. To switch CI on,
+# copy it in the GitHub web UI (2 minutes, no cost):
+#   1. Open this repo on github.com -> Add file -> Create new file
+#   2. Name it exactly:  .github/workflows/ci.yml
+#   3. Paste the full contents of this file, commit to main.
+#   4. Open the Actions tab and watch the first run.
+# What CI does: frontend tests + build, optional-backend tests, Docker
+# image builds, YAML check. It does NOT deploy anything and does NOT push
+# images, so it cannot change the live app or spend money. The live app
+# stays local-first: no document API is deployed by CI, ever.
+# Optional later (needs your explicit approval first): publish the
+# frontend image to GHCR (free for public repos) with packages: write.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend tests + build (Node 22)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  backend-optional:
+    name: Optional backend tests (Java 25, reference only)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      - name: Run tests and build jar
+        run: mvn -B verify
+
+  docker:
+    name: Docker images build (no push)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build frontend image (the real app)
+        run: docker build -t vaultfind-frontend:ci ./frontend
+      - name: Build optional backend image (reference only)
+        run: docker build -t vaultfind-api:ci .
+      - name: Validate compose + k8s YAML syntax
+        run: |
+          python3 -c "import yaml,glob; [list(yaml.safe_load_all(open(f))) for f in glob.glob('k8s/**/*.yaml',recursive=True)+['docker-compose.yml','compose.yaml','render.yaml','.github/workflows-ready/ci.yml']]; print('YAML OK')"
+          docker compose -f docker-compose.yml config -q && echo "compose OK"

@@ -1,0 +1,61 @@
+# VaultFind — local run (zero spend).
+# DEFAULT (the real product, local-first): only the static app.
+#   docker compose -f docker-compose.yml up --build
+#   open http://localhost:3000 — documents stay in your browser/device.
+#
+# OPTIONAL legacy backend (self-hosted reference ONLY — deploying it would
+# move documents to a server, which breaks this project's privacy rule;
+# never use it as the public demo):
+#   docker compose -f docker-compose.yml --profile optional-backend up --build
+# NOTE: compose.yaml (older file) is that optional backend stack on its own.
+# Local demo passwords below are for your machine only.
+services:
+  frontend:
+    build: ./frontend
+    ports: ["3000:8080"]
+
+  postgres:
+    image: postgres:16
+    profiles: ["optional-backend"]
+    environment:
+      POSTGRES_DB: docintel
+      POSTGRES_USER: docintel
+      POSTGRES_PASSWORD: docintel-local-only
+    ports: ["5432:5432"]
+    volumes: ["documents-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docintel"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    profiles: ["optional-backend"]
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin-local-only
+    ports: ["9000:9000", "9001:9001"]
+    volumes: ["minio-data:/data"]
+
+  api:
+    build: .
+    profiles: ["optional-backend"]
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/docintel
+      DATABASE_USER: docintel
+      DATABASE_PASSWORD: docintel-local-only
+      DOCUMENT_ENCRYPTION_PASSPHRASE: ${DOCUMENT_ENCRYPTION_PASSPHRASE:-local-demo-passphrase-change-me}
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ACCESS_KEY: minioadmin
+      MINIO_SECRET_KEY: minioadmin-local-only
+      CORS_ALLOWED_ORIGINS: http://localhost:3000,http://localhost:5173
+    ports: ["8080:8080"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      minio: { condition: service_started }
+
+volumes:
+  documents-data: {}
+  minio-data: {}

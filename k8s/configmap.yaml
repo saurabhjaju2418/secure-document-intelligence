@@ -1,0 +1,16 @@
+# Non-secret settings only. The live app is local-first: it needs no
+# backend, no database and no secrets. These values only matter for the
+# OPTIONAL self-hosted backend in k8s/optional-backend/ (never the public
+# demo — documents must never leave the user's device).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vaultfind-config
+  namespace: vaultfind
+data:
+  DATABASE_URL: jdbc:postgresql://postgres:5432/docintel
+  DATABASE_USER: docintel
+  CORS_ALLOWED_ORIGINS: http://localhost:3000,http://vaultfind.local
+  POSTGRES_DB: docintel
+  POSTGRES_USER: docintel
+  MINIO_ENDPOINT: http://minio:9000

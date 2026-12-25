@@ -1,0 +1,45 @@
+# The real VaultFind: static local-first PWA. No backend, no database,
+# no document API — documents never leave the user's device.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vaultfind-frontend
+  namespace: vaultfind
+  labels: { app: vaultfind-frontend }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: vaultfind-frontend }
+  template:
+    metadata:
+      labels: { app: vaultfind-frontend }
+    spec:
+      containers:
+        - name: frontend
+          image: vaultfind-frontend:local
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 8080 }]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+          readinessProbe:
+            httpGet: { path: /, port: 8080 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /, port: 8080 }
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests: { cpu: "50m", memory: "64Mi" }
+            limits: { cpu: "250m", memory: "256Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vaultfind-frontend
+  namespace: vaultfind
+spec:
+  selector: { app: vaultfind-frontend }
+  ports:
+    - { port: 80, targetPort: 8080 }

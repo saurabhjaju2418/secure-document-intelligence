@@ -1,0 +1,10 @@
+# kubectl apply -k k8s/  ->  frontend only (the real, local-first app).
+# secret.example.yaml and optional-backend/ are intentionally NOT included.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: vaultfind
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - frontend.yaml
+  # - ingress.yaml   # uncomment only if you have an ingress controller

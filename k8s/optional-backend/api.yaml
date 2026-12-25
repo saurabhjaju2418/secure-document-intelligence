@@ -1,0 +1,53 @@
+# OPTIONAL self-hosted reference only — NOT part of the live product.
+# Canonical API path is /api/v1 (/api alias also works). Health probes use
+# /actuator/health because this app does not enable separate probe groups.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vaultfind-api
+  namespace: vaultfind
+  labels: { app: vaultfind-api }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: vaultfind-api }
+  template:
+    metadata:
+      labels: { app: vaultfind-api }
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: api
+          image: vaultfind-api:local
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 8080 }]
+          envFrom:
+            - configMapRef: { name: vaultfind-config }
+            - secretRef: { name: vaultfind-secrets }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+          readinessProbe:
+            httpGet: { path: /actuator/health, port: 8080 }
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /actuator/health, port: 8080 }
+            initialDelaySeconds: 45
+            periodSeconds: 20
+          resources:
+            requests: { cpu: "250m", memory: "512Mi" }
+            limits: { cpu: "1000m", memory: "1Gi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vaultfind-api
+  namespace: vaultfind
+spec:
+  selector: { app: vaultfind-api }
+  ports:
+    - { port: 8080, targetPort: 8080 }
