@@ -370,7 +370,11 @@ html[data-gem] body{background:
   radial-gradient(700px 420px at -10% 10%,color-mix(in srgb,var(--vf-gem-accent2) 22%,transparent),transparent 55%),var(--vf-bg)}
 html[data-gem] .vf-lock-card,html[data-gem] .vf-card,html[data-gem] .vf-header{
   border-color:color-mix(in srgb,var(--vf-gem-accent) 45%,var(--vf-separator))}
-html[data-gem] .vf-tagline,html[data-gem] .vf-section-title{color:var(--vf-gem-accent)}
+/* Gem-coloured text uses the contrast-checked ink, never the raw accent */
+html[data-gem] .vf-tagline,html[data-gem] .vf-section-title,html[data-gem] .vf-step-done,
+html[data-gem] .vf-empty-action,html[data-gem] .vf-pass-toggle,html[data-gem] .text-emerald-300{color:var(--vf-gem-ink)}
+html[data-gem] :focus-visible{outline-color:var(--vf-gem-ink)}
+.gem-swatch{display:inline-block;width:1.1rem;height:1.1rem;border-radius:999px;vertical-align:-.2rem;margin-inline-end:.4rem;border:1px solid var(--vf-separator);box-shadow:inset 0 1px 0 rgba(255,255,255,.65)}
 html[data-theme="system"]{color-scheme:light dark}
 .vf-pickers{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:8px}
 .vf-pickers label{min-width:0;flex-wrap:wrap}

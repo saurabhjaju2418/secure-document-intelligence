@@ -44,8 +44,7 @@ export default function App() {
   useEffect(() => { applyGem(gem); }, [gem]);
   const gemPicker = (
     <label className="vf-picker">
-      <span aria-hidden="true">💎</span>
-      <span className="vf-picker-label">{t('gemTheme')}</span><select aria-label={t('gemTheme')} className="vf-select" value={gem}
+      <span className="vf-picker-label"><span className="gem-swatch" aria-hidden="true" style={{background:`linear-gradient(135deg, ${GEM_THEMES.find(g => g.id === gem)?.accent2 ?? '#34d399'}, ${GEM_THEMES.find(g => g.id === gem)?.accent ?? '#059669'})`}}/>💎 {t('gemTheme')}</span><select aria-label={t('gemTheme')} className="vf-select" value={gem}
         onChange={e => setGem(e.target.value)}>
         <option value="default">Default</option>
         {GEM_THEMES.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}

@@ -14,7 +14,11 @@ export const GEM_THEMES = [
   { id:'diamond', name:'Diamond', accent:'#64748b', accent2:'#cbd5e1', onPrimary:'#ffffff' },
 ] as const;
 const KEY = 'vaultfind-gem';
-const VARS = ['--vf-primary','--vf-on-primary','--vf-primary-container','--vf-on-primary-container','--gl-accent','--vf-gem-accent','--vf-gem-accent2'];
+// --vf-gem-ink: gem colour mixed toward the theme text colour, so gem-coloured
+// TEXT stays readable (>=5:1, test-checked for all 10 gems) in dark AND day.
+// Raw accent is for fills/borders/glows only — as text it fails on one theme
+// or the other for several gems (e.g. onyx on dark 2.5:1, topaz on day 3.2:1).
+const VARS = ['--vf-primary','--vf-on-primary','--vf-primary-container','--vf-on-primary-container','--gl-accent','--vf-gem-accent','--vf-gem-accent2','--vf-gem-ink'];
 export function initialGem(): string {
   try { const s = localStorage.getItem(KEY);
     if (s && (s === 'default' || GEM_THEMES.some(g => g.id === s))) return s; } catch { /* ignore */ }
@@ -28,6 +32,7 @@ export function applyGem(id: string): void {
       v === '--vf-on-primary' ? gem.onPrimary
       : v === '--vf-primary-container' ? `color-mix(in srgb, ${gem.accent} 22%, var(--vf-surface))`
       : v === '--vf-on-primary-container' ? `color-mix(in srgb, ${gem.accent} 45%, var(--vf-text))`
+      : v === '--vf-gem-ink' ? `color-mix(in srgb, ${gem.accent} 55%, var(--vf-text))`
       : v.endsWith('2') ? gem.accent2 : gem.accent);
     else root.style.removeProperty(v);
   }

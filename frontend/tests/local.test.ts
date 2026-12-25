@@ -180,3 +180,23 @@ test('pass2: gem on-primary contrast + no native prompt/confirm + SW v5 guard', 
   assert.ok(store.includes('errVaultExists')); // create never overwrites a vault
   assert.ok(store.includes('transaction.oncomplete')); // resolve on commit
 });
+
+test('gems: on-primary and gem-ink text contrast >= 4.5:1 in dark and day', () => {
+  const src = readFileSync(new URL('../src/gem-themes.ts', import.meta.url), 'utf8');
+  assert.ok(src.includes("'--vf-gem-ink'"), 'gem ink var applied');
+  const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('color:var(--vf-gem-ink)'), 'gem text uses ink, not raw accent');
+  const rgb = (h: string) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const lum = (c: number[]) => c.map(v => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; })
+    .reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const cr = (a: number[], b: number[]) => { const [x, y] = [lum(a), lum(b)]; return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const mix = (a: string, p: number, b: string) => rgb(a).map((v, i) => Math.round(v * p + rgb(b)[i] * (1 - p)));
+  const gems = [...src.matchAll(/id:'(\w+)', name:'[^']+', accent:'(#[0-9a-f]{6})', accent2:'#[0-9a-f]{6}', onPrimary:'(#[0-9a-f]{6})'/g)];
+  assert.equal(gems.length, 10, '10 gems parsed');
+  for (const [, id, accent, onPrimary] of gems) {
+    assert.ok(cr(rgb(onPrimary), rgb(accent)) >= 4.5, `${id} on-primary`);
+    // ink = 55% accent + 45% theme text; dark text #f5f5f7 on #000, day #111318 on #fff
+    assert.ok(cr(mix(accent, 0.55, '#f5f5f7'), rgb('#000000')) >= 4.5, `${id} ink dark`);
+    assert.ok(cr(mix(accent, 0.55, '#111318'), rgb('#ffffff')) >= 4.5, `${id} ink day`);
+  }
+});
