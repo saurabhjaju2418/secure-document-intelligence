@@ -79,9 +79,37 @@ export default function App() {
   // some webviews): destructive actions ask here, testable by label.
   const [confirmBox, setConfirmBox] = useState<{ message: string; confirmLabel: string;
     run: () => Promise<void>; onCancel?: () => void } | null>(null);
-  const confirmDialog = confirmBox && (
+  // In-app prompt (native window.prompt is blocked in some webviews and
+  // shows the backup passphrase in a plain OS dialog): same dialog
+  // pattern as confirm, with a text/password field.
+  const [promptBox, setPromptBox] = useState<{ message: string; password?: boolean;
+    confirmLabel: string; run: (value: string) => Promise<void>;
+    onCancel?: () => void } | null>(null);
+  const [promptValue, setPromptValue] = useState('');
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const dialogOpen = !!(confirmBox || promptBox);
+  useEffect(() => {
+    if (!dialogOpen) return;
+    const opener = document.activeElement as HTMLElement | null;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { confirmBox?.onCancel?.(); promptBox?.onCancel?.();
+        setConfirmBox(null); setPromptBox(null); }
+      if (e.key === 'Tab' && dialogRef.current) {
+        const els = [...dialogRef.current.querySelectorAll<HTMLElement>(
+          'button:not(:disabled), input:not(:disabled)')];
+        if (!els.length) return;
+        const first = els[0]; const last = els[els.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    };
+    addEventListener('keydown', onKey);
+    return () => { removeEventListener('keydown', onKey); opener?.focus?.(); };
+  }, [dialogOpen]); // eslint-disable-line
+  const confirmDialog = (<>
+    {confirmBox && (
     <div className="vf-confirm-backdrop" onClick={() => { confirmBox.onCancel?.(); setConfirmBox(null); }}>
-      <div className="vf-confirm" role="alertdialog" aria-modal="true" aria-label={confirmBox.message}
+      <div ref={dialogRef} className="vf-confirm" role="alertdialog" aria-modal="true" aria-label={confirmBox.message}
         onClick={e => e.stopPropagation()}>
         <p>{confirmBox.message}</p>
         <div className="vf-confirm-actions">
@@ -90,16 +118,37 @@ export default function App() {
             onClick={() => { const run = confirmBox.run; setConfirmBox(null); void run(); }}>{confirmBox.confirmLabel}</button>
         </div>
       </div>
-    </div>);
+    </div>)}
+    {promptBox && (
+    <div className="vf-confirm-backdrop" onClick={() => { promptBox.onCancel?.(); setPromptBox(null); }}>
+      <div ref={dialogRef} className="vf-confirm" role="alertdialog" aria-modal="true" aria-label={promptBox.message}
+        onClick={e => e.stopPropagation()}>
+        <form onSubmit={e => { e.preventDefault(); const run = promptBox.run;
+          const v = promptValue; setPromptBox(null); setPromptValue(''); void run(v); }}>
+          <label className="vf-field-label" htmlFor="vf-prompt-input">{promptBox.message}</label>
+          <input id="vf-prompt-input" className={input} autoFocus
+            type={promptBox.password ? 'password' : 'text'}
+            autoComplete={promptBox.password ? 'current-password' : 'off'}
+            value={promptValue} onChange={e => setPromptValue(e.target.value)} />
+          <div className="vf-confirm-actions">
+            <button type="button" className={ghost} onClick={() => { promptBox.onCancel?.(); setPromptBox(null); setPromptValue(''); }}>{t('cancel')}</button>
+            <button type="submit" className={btn} disabled={busy || !promptValue.trim()}>{promptBox.confirmLabel}</button>
+          </div>
+        </form>
+      </div>
+    </div>)}
+  </>);
   const showErr = (e: unknown) => setErr(localizeError(t, e instanceof Error ? e.message : String(e)));
 
   useEffect(() => { let live = true;
     // Never leave the lock screen stuck on the loader: if IndexedDB
     // hangs (private mode / blocked storage), time out with a retry.
-    const timer = setTimeout(() => { if (live) { setHasVault(false);
-      setErr(t('storageUnavailable')); } }, 6000);
+    // On timeout keep checking (hasVault stays null) and say so: showing
+    // "create vault" over a slow-but-real vault risks the user orphaning
+    // their documents. createVault also refuses to overwrite, as a belt.
+    const timer = setTimeout(() => { if (live) setErr(t('storageUnavailable')); }, 6000);
     getMeta().then(m => { if (live) { clearTimeout(timer); setHasVault(!!m); } })
-      .catch(e => { if (live) { clearTimeout(timer); setHasVault(false); showErr(e); } });
+      .catch(e => { if (live) { clearTimeout(timer); showErr(e); } });
     return () => { live = false; clearTimeout(timer); };
   }, []); // eslint-disable-line
   // Preserve scroll position: remember where the user was (this device
@@ -125,9 +174,10 @@ export default function App() {
   }, [key]);
   useEffect(() => {
     if (!key) return;
-    const ids = ['vault', 'search', 'upload', 'privacy'];
+    const ids = ['deadlines', 'documents', 'search', 'upload', 'privacy'];
     const obs = new IntersectionObserver(entries => {
-      for (const e of entries) if (e.isIntersecting) setActiveTab(e.target.id);
+      for (const e of entries) if (e.isIntersecting)
+        setActiveTab(['deadlines', 'documents'].includes(e.target.id) ? 'vault' : e.target.id);
     }, { rootMargin: '-35% 0px -55% 0px' });
     ids.forEach(id => { const el = document.getElementById(id); if (el) obs.observe(el); });
     return () => obs.disconnect();
@@ -157,7 +207,11 @@ export default function App() {
     } catch (e) { showErr(e); }
     finally { setBusy(false); }
   }
-  function lock() { setShowPass(false); setSearched(''); setKey(null); setDocs([]); setHits([]); setAudit([]); setQ(''); setText(''); setTitle(''); setErr(''); setMsg(t('msgLocked')); }
+  function lock() { setShowPass(false); setSearched(''); setKey(null); setDocs([]); setHits([]);
+    setAudit([]); setQ(''); setText(''); setTitle(''); setPass(''); setPass2('');
+    setCustomCat(''); setExpiry(''); setFamilyMember(''); setCatFilter('All');
+    setCatChoice('Auto-detect'); setDeadlineType('auto'); setConfirmBox(null);
+    setPromptBox(null); setPromptValue(''); setErr(''); setMsg(t('msgLocked')); }
   async function addDocument(sourceName: string, contentType: string, fileSize: number, fullText: string, original?: Uint8Array) {
     if (!key) return;
     const category = catChoice === 'Auto-detect' ? suggestCategory(sourceName, fullText)
@@ -172,6 +226,8 @@ export default function App() {
     setMsg(t('msgSaved', { title: doc.title, category: categoryLabel(t, category) }));
   }
   async function handleFile(file: File): Promise<boolean> {
+    if (file.size === 0) { setErr(t('errNoText')); return false; }
+    if (file.size > 10 * 1024 * 1024) { setErr(t('errFileTooLarge')); return false; }
     if (file.size > 5 * 1024 * 1024) {
       const ok = await new Promise<boolean>(resolve => setConfirmBox({
         message: t('confirmLargeFile', { size: formatBytes(file.size) }), confirmLabel: t('saveText'),
@@ -195,19 +251,25 @@ export default function App() {
       const backup = await exportBackup();
       const url = URL.createObjectURL(new Blob([JSON.stringify(backup)], { type: 'application/json' }));
       const a = document.createElement('a'); a.href = url;
-      a.download = 'secure-doc-intelligence-encrypted-backup.json'; a.click(); URL.revokeObjectURL(url);
+      a.download = 'secure-doc-intelligence-encrypted-backup.json'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
       await log('BACKUP_EXPORTED', 'Encrypted backup downloaded by user');
       setMsg(t('msgBackupExported'));
     });
   }
   async function doImport(file: File) {
-    const backupPass = window.prompt(t('backupPassPrompt')); if (!backupPass || !key) return;
-    await act(async () => {
-      const backup = JSON.parse(await file.text()) as BackupFile;
-      const n = await importBackup(key, backup, backupPass);
-      await log('BACKUP_IMPORTED', `${n} documents imported from encrypted backup`);
-      setMsg(t('msgImported', { count: n.toLocaleString(lang) }));
-    });
+    if (!key || profile === 'viewer') return;
+    let backup: BackupFile;
+    try { backup = JSON.parse(await file.text()) as BackupFile; }
+    catch { setErr(t('errNotBackup')); return; }
+    setPromptValue('');
+    setPromptBox({ message: t('backupPassPrompt'), password: true,
+      confirmLabel: t('importBackup'),
+      run: async (backupPass) => { await act(async () => {
+        const n = await importBackup(key, backup, backupPass);
+        await log('BACKUP_IMPORTED', `${n} documents imported from encrypted backup`);
+        setMsg(t('msgImported', { count: n.toLocaleString(lang) }));
+      }); } });
   }
   function doDeleteAll() {
     setConfirmBox({ message: t('confirmDeleteAll'), confirmLabel: t('deleteAll'),
@@ -289,7 +351,7 @@ export default function App() {
                 : info.daysLeft === 0 ? t('expiresToday')
                 : t('daysLeft', { days: info.daysLeft.toLocaleString(lang) })} · {fmtDate(info.doc.expiryDate!)}</span>
             </div>
-            {info.level !== 'ok' && <div className="mt-2">
+            {<div className="mt-2">
               <p className="text-sm font-semibold">{t('renewalChecklist')} · {t('checklistProgress', { done: info.doneCount.toLocaleString(lang), total: info.checklist.length.toLocaleString(lang) })}</p>
               <div className="flex flex-wrap gap-2 mt-1">{info.checklist.map(item => {
                 const done = info.doc.checklistDone?.includes(item);
@@ -308,7 +370,7 @@ export default function App() {
         {catFilter !== 'All' ? `, ${t('searchIn', { category: categoryLabel(t, catFilter) })}` : ''}</h2>
         <label className="vf-field-label" htmlFor="vf-search">{t('searchPlaceholder')}</label>
         <form className="flex gap-2 mt-1" onSubmit={e => { e.preventDefault(); if (!busy && q.trim()) void act(async () => {
-            setSearched(q.trim()); setHits(searchDocs(docs, profile, q, 20, catFilter)); await log('SEARCH', `Local search: ${q}`); }); }}>
+            setSearched(q.trim()); setHits(searchDocs(docs, profile, q, 20, catFilter)); await log('SEARCH', 'Local search on this device'); }); }}>
           <input id="vf-search" className="vf-input vf-search-input" value={q} onChange={e => setQ(e.target.value)}
             aria-label={t('searchPlaceholder')} placeholder={t('searchPlaceholder')} onChangeCapture={e => { if (!(e.target as HTMLInputElement).value.trim()) { setHits([]); setSearched(''); } }} />
           <button type="submit" className={btn} disabled={busy || !q.trim()}
@@ -354,19 +416,21 @@ export default function App() {
         <textarea id="vf-paste" className={input} rows={3} aria-label={t('pasteText')} placeholder={t('pasteText')} value={text} onChange={e => setText(e.target.value)} />
         <button className={`${btn} w-full mt-2`} disabled={busy || !text.trim()}
           title={!text.trim() ? t('hintPasteFirst') : undefined} aria-describedby={!text.trim() ? 'vf-paste-hint' : undefined}
-          onClick={() => act(async () => { await addDocument((title || t('pastedNote')) + '.txt', 'text/plain', text.length, text, new TextEncoder().encode(text)); setText(''); })}>{t('saveText')}</button>
+          onClick={() => act(async () => { const bytes = new TextEncoder().encode(text);
+            if (bytes.length > 10 * 1024 * 1024) throw new Error('i18n:errFileTooLarge');
+            await addDocument((title || t('pastedNote')) + '.txt', 'text/plain', bytes.length, text, bytes); setText(''); })}>{t('saveText')}</button>
         {!text.trim() && <p id="vf-paste-hint" className="vf-hint">{t('hintPasteFirst')}</p>}
       </section>}
 
       <section className="vf-docs" id="documents"><h2 className="vf-section-title">
-        {t('docsTitle', { count: visible.length.toLocaleString(lang), profile })}</h2>
+        {t('docsTitle', { count: visible.length.toLocaleString(lang), profile: t(PROFILE_KEYS[profile]) })}</h2>
         {visible.length === 0 && <><p className="text-sm text-slate-400 mt-2">{t('noDocsYet')}</p>
           {profile !== 'viewer' && <p className="mt-2"><a className="vf-empty-action" href="#upload">→ {t('uploadTitle')}</a></p>}</>}
         {visible.map(d => <article key={d.id} className="vf-doc">
           <div className="flex flex-wrap justify-between gap-2"><b>{d.title}</b>
             <span className="vf-badge">{CATEGORIES.find(k => k.name === (d.category || 'Other'))?.emoji ?? '📁'} {categoryLabel(t, d.category || 'Other')}
               {d.expiryDate ? ` · ${t('expires', { date: fmtDate(d.expiryDate) })}${expiryStatus(d.expiryDate) === 'expired' ? ' 🔴' : expiryStatus(d.expiryDate) === 'soon' ? ' 🟠' : ''}` : ''}
-              {d.synthetic ? ` · ${t('syntheticDemo')}` : ''} · {t('owner', { owner: d.owner })}</span></div>
+              {d.synthetic ? ` · ${t('syntheticDemo')}` : ''} · {t('owner', { owner: PROFILE_KEYS[d.owner] ? t(PROFILE_KEYS[d.owner]) : d.owner })}</span></div>
           <p className="text-slate-400 text-sm">{d.sourceName} · {formatBytes(d.fileSize)} · {t('encryptedChunks', { count: d.chunks.length.toLocaleString(lang) })}
             {d.sharedWith.length ? ` · ${t('sharedLocally', { names: d.sharedWith.join(', ') })}` : ''}</p>
           <div className="flex flex-wrap gap-2 mt-2">
@@ -379,16 +443,21 @@ export default function App() {
           <div className="flex flex-wrap gap-3 mt-2 items-start">
             <span className="vf-field"><label className="vf-field-label" htmlFor={`vf-doc-cat-${d.id}`}>{t('category')}</label>
             <select id={`vf-doc-cat-${d.id}`} aria-label={t('category')} className="vf-select vf-select-sm" value={d.category || 'Other'} disabled={busy}
-              onChange={e => { const v = e.target.value; void act(async () => {
-                const cat = v === '__custom' ? (window.prompt(t('customCatPrompt')) || d.category || 'Other') : v;
-                await saveDoc(key, { ...d, category: cat }); await log('CATEGORY_CHANGED', `${d.title} → ${cat}`); }); }}>
+              onChange={e => { const v = e.target.value;
+                const apply = (cat: string) => act(async () => {
+                  await saveDoc(key, { ...d, category: cat }); await log('CATEGORY_CHANGED', `${d.title} → ${cat}`); });
+                if (v === '__custom') { setPromptValue('');
+                  setPromptBox({ message: t('customCatPrompt'), confirmLabel: t('saveText'),
+                    run: async (name) => { await apply(name.trim() || d.category || 'Other'); } });
+                } else void apply(v); }}>
               {[...CATEGORIES.map(c => c.name), ...customCats].map(c => <option key={c} value={c}>{categoryLabel(t, c)}</option>)}
               <option value="__custom">{t('custom')}</option>
             </select></span>
             <span className="vf-field"><label className="vf-field-label" htmlFor={`vf-doc-exp-${d.id}`}>{t('expiryOptional')}</label>
             <input id={`vf-doc-exp-${d.id}`} aria-label={t('expiryOptional')} type="date" className="vf-select vf-select-sm" value={d.expiryDate || ''} disabled={busy}
               onChange={e => { const v = e.target.value; void act(async () => {
-                await saveDoc(key, { ...d, expiryDate: v || undefined }); }); }} /></span>
+                await saveDoc(key, { ...d, expiryDate: v || undefined,
+                  deadlineType: v ? (d.deadlineType || detectDeadlineType(d.sourceName, d.chunks.join(' '))) : undefined }); }); }} /></span>
             <button className={`${ghost} mt-5`} disabled={busy} onClick={() => act(async () => {
               const shared = d.sharedWith.includes('viewer') ? d.sharedWith.filter(s => s !== 'viewer') : [...d.sharedWith, 'viewer' as Profile];
               await saveDoc(key, { ...d, sharedWith: shared });
@@ -408,6 +477,7 @@ export default function App() {
           <li>{t('privacy1')}</li><li>{t('privacy2')}</li><li>{t('privacy3')}</li>
           <li>{t('privacy4')}</li><li>{t('privacy5')}</li>
         </ul>
+        {profile !== 'viewer' && <>
         <div className="flex flex-wrap gap-2 mt-4">
           <button className={ghost} disabled={busy} onClick={doExport}>{t('exportBackup')}</button>
           <button className={ghost} disabled={busy} onClick={() => importRef.current?.click()}>{t('importBackup')}</button>
@@ -416,7 +486,7 @@ export default function App() {
         </div>
         <div className="vf-danger-zone">
           <button className="vf-btn vf-btn-danger" disabled={busy} onClick={doDeleteAll}>{t('deleteAll')}</button>
-        </div>
+        </div></>}
       </section>
 
       <section className={card}>

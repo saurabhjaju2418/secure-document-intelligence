@@ -22,8 +22,16 @@ function openDb(): Promise<IDBDatabase> {
 async function tx<T>(store: string, mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   const db = await openDb();
   return new Promise((resolve, reject) => {
-    const req = fn(db.transaction(store, mode).objectStore(store));
-    req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error);
+    // Resolve on transaction COMMIT, not request success: a quota abort
+    // after request success must not report a save that never persisted.
+    const transaction = db.transaction(store, mode);
+    const req = fn(transaction.objectStore(store));
+    let result: T;
+    req.onsuccess = () => { result = req.result; };
+    req.onerror = () => reject(req.error);
+    transaction.oncomplete = () => resolve(result);
+    transaction.onerror = () => reject(transaction.error);
+    transaction.onabort = () => reject(transaction.error || new Error('i18n:storageUnavailable'));
   });
 }
 const getAll = <T>(store: string) => tx<T[]>(store, 'readonly', s => s.getAll() as IDBRequest<T[]>);
@@ -35,6 +43,10 @@ export const getMeta = async (): Promise<VaultMeta | undefined> =>
   tx<VaultMeta | undefined>('meta', 'readonly', s => s.get('vault') as IDBRequest<VaultMeta | undefined>);
 
 export async function createVault(passphrase: string): Promise<CryptoKey> {
+  // NEVER overwrite an existing vault: if the lock screen timed out and
+  // showed "create" over a real vault, overwriting meta would orphan
+  // every document (old salt gone = undecryptable forever).
+  if (await getMeta()) throw new Error('i18n:errVaultExists');
   const salt = newSalt(); const key = await deriveKey(passphrase, salt);
   const meta: VaultMeta = { id: 'vault', salt, createdAt: new Date().toISOString(),
     verifier: await encryptJSON(key, 'verifier', VERIFIER_PLAINTEXT) };
@@ -53,16 +65,19 @@ export async function unlockVault(passphrase: string): Promise<CryptoKey> {
 }
 export async function loadDocs(key: CryptoKey): Promise<DocRecord[]> {
   const recs = await getAll<EncryptedRecord>('documents');
-  const docs = await Promise.all(recs.map(r => decryptJSON<DocRecord>(key, r)));
-  return docs.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  // One corrupt record must not lock the user out of every other doc.
+  const settled = await Promise.allSettled(recs.map(r => decryptJSON<DocRecord>(key, r)));
+  const docs = settled.flatMap(s => s.status === 'fulfilled' && s.value?.id ? [s.value] : []);
+  return docs.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
 }
 export const saveDoc = async (key: CryptoKey, doc: DocRecord) =>
   put('documents', await encryptJSON(key, doc.id, doc));
 export const deleteDoc = (id: string) => del('documents', id);
 export async function loadAudit(key: CryptoKey): Promise<AuditRecord[]> {
   const recs = await getAll<EncryptedRecord>('audit');
-  const rows = await Promise.all(recs.map(r => decryptJSON<AuditRecord>(key, r)));
-  return rows.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const settled = await Promise.allSettled(recs.map(r => decryptJSON<AuditRecord>(key, r)));
+  const rows = settled.flatMap(s => s.status === 'fulfilled' && s.value?.createdAt ? [s.value] : []);
+  return rows.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
 }
 export const addAudit = async (key: CryptoKey, row: AuditRecord) =>
   put('audit', await encryptJSON(key, newId(), row));
@@ -73,14 +88,34 @@ export async function exportBackup(): Promise<BackupFile> {
     meta, documents: await getAll<EncryptedRecord>('documents'), audit: await getAll<EncryptedRecord>('audit') };
 }
 /** Import an encrypted backup: verify its passphrase, then re-encrypt under the current vault key. */
+const isRecord = (r: unknown): r is EncryptedRecord => !!r && typeof r === 'object'
+  && typeof (r as EncryptedRecord).id === 'string'
+  && typeof (r as EncryptedRecord).iv === 'string'
+  && typeof (r as EncryptedRecord).ciphertext === 'string';
 export async function importBackup(currentKey: CryptoKey, backup: BackupFile, backupPassphrase: string): Promise<number> {
-  if (backup.format !== 'secure-doc-intelligence-backup') throw new Error('i18n:errNotBackup');
+  // Validate shape first: malformed JSON must say "not a backup" in the
+  // user's language, not leak a raw TypeError.
+  if (!backup || backup.format !== 'secure-doc-intelligence-backup' || backup.version !== 1
+    || !backup.meta || typeof backup.meta.salt !== 'string' || !isRecord(backup.meta.verifier)
+    || !Array.isArray(backup.documents) || !backup.documents.every(isRecord)
+    || !Array.isArray(backup.audit) || !backup.audit.every(isRecord))
+    throw new Error('i18n:errNotBackup');
   const backupKey = await deriveKey(backupPassphrase, backup.meta.salt);
   const check = await decryptJSON<string>(backupKey, backup.meta.verifier).catch(() => '');
   if (check !== VERIFIER_PLAINTEXT) throw new Error('i18n:errWrongBackupPass');
-  for (const rec of backup.documents) await saveDoc(currentKey, await decryptJSON<DocRecord>(backupKey, rec));
-  for (const rec of backup.audit) await put('audit', await encryptJSON(currentKey, rec.id, await decryptJSON<AuditRecord>(backupKey, rec)));
-  return backup.documents.length;
+  // Decrypt EVERYTHING before writing anything: a backup that fails
+  // halfway must not leave a silent partial import behind.
+  let docs: DocRecord[]; let audit: { id: string; row: AuditRecord }[];
+  try {
+    docs = await Promise.all(backup.documents.map(r => decryptJSON<DocRecord>(backupKey, r)));
+    audit = await Promise.all(backup.audit.map(async r =>
+      ({ id: r.id, row: await decryptJSON<AuditRecord>(backupKey, r) })));
+  } catch { throw new Error('i18n:errNotBackup'); }
+  if (!docs.every(d => d && typeof d.id === 'string' && Array.isArray(d.chunks)))
+    throw new Error('i18n:errNotBackup');
+  for (const doc of docs) await saveDoc(currentKey, doc);
+  for (const a of audit) await put('audit', await encryptJSON(currentKey, a.id, a.row));
+  return docs.length;
 }
 export async function deleteAllData(): Promise<void> {
   await clearStore('documents'); await clearStore('audit'); await clearStore('meta');

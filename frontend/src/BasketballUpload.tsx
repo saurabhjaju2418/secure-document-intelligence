@@ -162,7 +162,7 @@ export default function BasketballUpload({ t, lang, busy, onFile }: Props) {
 
       <button type="button" className="vf-btn vf-btn-tonal mt-3"
         disabled={busy} onClick={() => pickRef.current?.click()}>{t('chooseFile')}</button>
-      <input ref={pickRef} type="file" accept=".pdf,.docx,.txt,.md" className="hidden" disabled={busy}
+      <input ref={pickRef} type="file" accept=".pdf,.docx,.txt,.md" className="hidden" disabled={busy} aria-label={t('chooseFile')}
         onChange={e => { const f = e.target.files?.[0]; if (f) stage(f); e.target.value = ''; }} />
 
       <svg className="bb-traj" aria-hidden="true">

@@ -173,5 +173,6 @@
   "stepReview": "తనిఖీ చేయండి",
   "clearSearch": "శోధనను తుడిచివేయండి",
   "noAuditYet": "ఇంకా కార్యాచరణ లేదు — అప్‌లోడ్ చేయండి లేదా వెతకండి, అది ఇక్కడ నమోదు అవుతుంది.",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "errVaultExists": "A vault already exists on this device. Reload the page and unlock it with its passphrase — creating a new one would orphan your documents."
 }

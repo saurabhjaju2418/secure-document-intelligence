@@ -32,11 +32,16 @@ export const designPlatform = (): 'ios' | 'android' | 'web' => {
 
 /** Download/export the ORIGINAL file. Native: write to cache + share sheet
  *  (user chooses Files/Drive/etc). Web: anchor download. No network. */
-export async function downloadOriginal(sourceName: string, mime: string, bytes: Uint8Array): Promise<void> {
+export async function downloadOriginal(rawName: string, mime: string, bytes: Uint8Array): Promise<void> {
+  // Imported records can carry any sourceName: strip path separators so
+  // a crafted name can never write outside the native cache folder.
+  const sourceName = rawName.split(/[\\/]/).pop()?.trim() || 'vaultfind-document';
   if (Capacitor.isNativePlatform()) {
     const { Filesystem, Directory } = await import('@capacitor/filesystem');
     const { Share } = await import('@capacitor/share');
-    let b64 = ''; bytes.forEach(b => { b64 += String.fromCharCode(b); });
+    let b64 = '';
+    for (let i = 0; i < bytes.length; i += 32768)
+      b64 += String.fromCharCode(...bytes.subarray(i, i + 32768));
     const written = await Filesystem.writeFile({
       path: sourceName, data: btoa(b64), directory: Directory.Cache });
     await Share.share({ title: sourceName, url: written.uri });

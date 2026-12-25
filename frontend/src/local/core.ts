@@ -16,7 +16,10 @@ export const PBKDF2_ITERATIONS = 600_000; // OWASP recommendation for PBKDF2-HMA
 const enc = new TextEncoder(); const dec = new TextDecoder();
 export const toB64 = (buf: ArrayBuffer | Uint8Array) => {
   const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
-  let s = ''; bytes.forEach(b => { s += String.fromCharCode(b); }); return btoa(s);
+  let s = ''; // chunked: per-byte concat is ~0.6s + GC churn at 5 MB
+  for (let i = 0; i < bytes.length; i += 32768)
+    s += String.fromCharCode(...bytes.subarray(i, i + 32768));
+  return btoa(s);
 };
 export const fromB64 = (s: string) => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 export const newSalt = () => toB64(crypto.getRandomValues(new Uint8Array(16)));
@@ -56,20 +59,35 @@ export function visibleTo(doc: DocRecord, profile: Profile): boolean {
   return profile === 'admin' || doc.owner === profile || doc.sharedWith.includes(profile);
 }
 export function searchDocs(docs: DocRecord[], profile: Profile, query: string, limit = 20, category = 'All'): Hit[] {
-  const terms = query.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(t => t.length > 1);
+  // 1-char terms allowed only when numeric (room 7, gate 3); single
+  // letters match almost everything and read as noise.
+  const terms = query.toLowerCase().split(/[^\p{L}\p{N}]+/u)
+    .filter(t => t.length > 1 || /^\p{N}$/u.test(t));
   if (!terms.length) return [];
   const hits: Hit[] = [];
   for (const doc of docs) {
     if (!visibleTo(doc, profile)) continue;
     if (category !== 'All' && (doc.category || 'Other') !== category) continue;
+    // Title/filename/category are searchable too: users search the name
+    // they gave a document, not only words inside it.
+    const meta = `${doc.title} ${doc.sourceName} ${doc.category || ''}`.toLowerCase();
+    const metaScore = terms.reduce((n, t) => n + (meta.includes(t) ? 2 : 0), 0);
+    if (!doc.chunks.length && metaScore > 0)
+      hits.push({ documentId: doc.id, title: doc.title, chunkIndex: 0, score: metaScore,
+        citation: doc.sourceName, excerpt: doc.title });
     doc.chunks.forEach((chunk, i) => {
-      const lower = chunk.toLowerCase(); let score = 0;
+      const lower = chunk.toLowerCase(); let score = i === 0 ? metaScore : 0;
       for (const t of terms) score += lower.split(t).length - 1;
       if (score > 0) {
-        const at = Math.max(0, lower.indexOf(terms[0]) - 90);
+        // Anchor the excerpt on the earliest term actually present in
+        // this chunk (terms[0] may be absent: OR search).
+        const present = terms.map(t => lower.indexOf(t)).filter(x => x >= 0);
+        const at = present.length ? Math.max(0, Math.min(...present) - 90) : 0;
+        const end = Math.min(chunk.length, at + 320);
         hits.push({ documentId: doc.id, title: doc.title, chunkIndex: i, score,
           citation: `${doc.sourceName} · chunk ${i + 1}`,
-          excerpt: (at > 0 ? '…' : '') + chunk.slice(at, at + 320).replace(/\s+/g, ' ') + '…' });
+          excerpt: (at > 0 ? '…' : '') + chunk.slice(at, end).replace(/\s+/g, ' ')
+            + (end < chunk.length ? '…' : '') });
       }
     });
   }
@@ -105,7 +123,13 @@ export function suggestCategory(sourceName: string, text: string): string {
   let best = 'Other'; let bestScore = 0;
   for (const [cat, words] of RULES) {
     let score = 0;
-    for (const w of words) if (hay.includes(w)) score += w.includes(' ') ? 3 : 1;
+    for (const w of words) {
+      // Single words need word boundaries: 'will' in William, 'rent' in
+      // parent/current and 'exam' in example must not categorise a doc.
+      const hit = w.includes(' ') ? hay.includes(w)
+        : new RegExp(`(?<![\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'u').test(hay);
+      if (hit) score += w.includes(' ') ? 3 : 1;
+    }
     if (score > bestScore) { bestScore = score; best = cat; }
   }
   return best;
@@ -123,5 +147,7 @@ export async function sha256Hex(bytes: Uint8Array): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', bytes as BufferSource);
   return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
-export const formatBytes = (n: number): string =>
-  n < 1024 ? `${n} B` : n < 1048576 ? `${(n/1024).toFixed(1)} KB` : `${(n/1048576).toFixed(1)} MB`;
+export const formatBytes = (n: number): string => {
+  const v = Number.isFinite(n) && n > 0 ? n : 0; // imported records may lie
+  return v < 1024 ? `${Math.round(v)} B` : v < 1048576 ? `${(v/1024).toFixed(1)} KB` : `${(v/1048576).toFixed(1)} MB`;
+};

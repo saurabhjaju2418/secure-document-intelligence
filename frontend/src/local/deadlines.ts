@@ -52,9 +52,10 @@ export const CHECKLISTS: Record<DeadlineType, string[]> = {
 /** All dated documents as deadlines, most urgent first. Family grouping is
  *  by the free-text familyMember label stored inside the encrypted record. */
 export function deadlineBoard(docs: DocRecord[], today = new Date()): DeadlineInfo[] {
-  return docs.filter(d => d.expiryDate).map(doc => {
-    const type = (doc.deadlineType as DeadlineType) ||
-      detectDeadlineType(doc.sourceName, doc.chunks.join(' '));
+  return docs.filter(d => d.expiryDate && !Number.isNaN(Date.parse(d.expiryDate + 'T00:00:00'))).map(doc => {
+    const type = DEADLINE_TYPES.includes(doc.deadlineType as DeadlineType)
+      ? doc.deadlineType as DeadlineType
+      : detectDeadlineType(doc.sourceName, doc.chunks.join(' '));
     const daysLeft = daysUntil(doc.expiryDate!, today);
     const checklist = CHECKLISTS[type] ?? CHECKLISTS.other;
     return { doc, type, daysLeft, level: alertLevel(daysLeft), checklist,

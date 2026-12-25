@@ -173,5 +173,6 @@
   "stepReview": "சரிபார்க்கவும்",
   "clearSearch": "தேடலை அழிக்கவும்",
   "noAuditYet": "இன்னும் செயல்பாடு இல்லை — பதிவேற்றவும் அல்லது தேடவும், அது இங்கே பதிவாகும்.",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "errVaultExists": "A vault already exists on this device. Reload the page and unlock it with its passphrase — creating a new one would orphan your documents."
 }

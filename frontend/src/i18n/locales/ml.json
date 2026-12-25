@@ -173,5 +173,6 @@
   "stepReview": "പരിശോധിക്കുക",
   "clearSearch": "തിരയൽ മായ്ക്കുക",
   "noAuditYet": "ഇതുവരെ പ്രവർത്തനമില്ല — അപ്‌ലോഡ് ചെയ്യുക അല്ലെങ്കിൽ തിരയുക, അത് ഇവിടെ രേഖപ്പെടുത്തും.",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "errVaultExists": "A vault already exists on this device. Reload the page and unlock it with its passphrase — creating a new one would orphan your documents."
 }

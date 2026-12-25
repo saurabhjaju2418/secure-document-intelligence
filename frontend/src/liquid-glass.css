@@ -299,3 +299,23 @@ html[data-platform="android"] .vf-header{
   border:1px solid var(--vf-glass-edge);box-shadow:var(--vf-glass-shadow)}
 .vf-confirm p{margin:0;font-size:16px;line-height:1.45}
 .vf-confirm-actions{display:flex;gap:12px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+
+/* Pass-2 QA: long titles/filenames/categories and narrow phones.
+   A 200-char filename or custom category must wrap, never push the
+   layout sideways; staged-file card wraps its buttons under the name
+   on small screens instead of squeezing it to nothing. */
+.vf-doc b,.vf-doc p,.vf-badge,.vf-chip,.vf-segment,.vf-status-pill{overflow-wrap:anywhere}
+.vf-chip,.vf-segment{max-width:100%}
+.vf-search-input{min-width:0}
+.vf-pass-toggle{max-width:42%;white-space:normal;line-height:1.2}
+.bb-card{flex-wrap:wrap}
+.bb-card .flex-1{min-width:min(180px,100%)}
+.vf-confirm{max-height:calc(100dvh - 40px);overflow:auto}
+.vf-confirm .vf-input{margin-top:8px}
+@media (max-width:400px){
+  .vf-lock{padding:12px}.vf-lock-card{padding:20px}
+  .vf-shell{padding-inline:12px}.vf-card,.vf-doc{padding:16px}
+  .bb-shoot,.vf-staged-remove{flex:1 1 auto}
+}
+/* Shoot button: white on #ff7a1a was 2.61:1 (AA fail); dark text = 7.12:1. */
+.bb-shoot{color:#111318}

@@ -173,5 +173,6 @@
   "stepReview": "確認",
   "clearSearch": "検索をクリア",
   "noAuditYet": "まだアクティビティはありません — アップロードまたは検索するとここに記録されます。",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "errVaultExists": "A vault already exists on this device. Reload the page and unlock it with its passphrase — creating a new one would orphan your documents."
 }

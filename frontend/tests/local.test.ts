@@ -137,5 +137,46 @@ test('liquid glass: reusable tokens, fallbacks, prior fixes preserved', () => {
     .includes('setTimeout(r, 950)'));
   assert.ok(readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8').includes('6000'));
   assert.ok(readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8')
-    .includes("docintel-shell-v4"));
+    .includes("docintel-shell-v5"));
+});
+
+test('pass2: search title/filename, 1-char numeric, excerpt anchors present term', () => {
+  const doc: DocRecord = { id: 'p1', title: 'Passport Jazz', sourceName: 'my-passport.pdf',
+    contentType: 'x', fileSize: 1, owner: 'editor', sharedWith: [],
+    createdAt: '2026-01-01T00:00:00Z', chunks: ['alpha '.repeat(80) + 'needleword room 7'] };
+  assert.ok(searchDocs([doc], 'editor', 'passport').length >= 1); // title/filename
+  assert.ok(searchDocs([doc], 'editor', '7').length >= 1); // 1-char numeric
+  const hit = searchDocs([doc], 'editor', 'absentterm needleword')[0];
+  assert.ok(hit.excerpt.includes('needleword')); // excerpt anchored on present term
+  assert.ok(!hit.excerpt.endsWith('…')); // no fake truncation at chunk end
+  assert.equal(searchDocs([doc], 'viewer', 'passport').length, 0); // ACL still holds
+});
+test('pass2: category word boundaries, no substring false positives', () => {
+  assert.equal(suggestCategory('x.txt', 'William current example'), 'Other');
+  assert.equal(suggestCategory('x.txt', 'parent meeting notes'), 'Other');
+  assert.equal(suggestCategory('x.txt', 'nocode project'), 'Other');
+  assert.equal(suggestCategory('ejari.pdf', 'Tenancy contract Ejari rent'), 'Property & Home');
+});
+test('pass2: deadline board ignores invalid dates and bogus types', () => {
+  const mk = (expiryDate: string, deadlineType: string): DocRecord => ({ id: expiryDate + deadlineType,
+    title: 't', sourceName: 'visa.pdf', contentType: 'x', fileSize: 1, owner: 'editor',
+    sharedWith: [], createdAt: '2026-01-01T00:00:00Z', chunks: ['visa'], expiryDate, deadlineType });
+  const board = deadlineBoard([mk('not-a-date', 'visa'), mk('2027-01-01', 'bogus')],
+    new Date('2026-12-14T00:00:00'));
+  assert.equal(board.length, 1);
+  assert.equal(board[0].type, 'visa'); // bogus type re-detected, never NaN/blank
+  assert.ok(Number.isFinite(board[0].daysLeft));
+});
+test('pass2: gem on-primary contrast + no native prompt/confirm + SW v5 guard', () => {
+  const gems = readFileSync(new URL('../src/gem-themes.ts', import.meta.url), 'utf8');
+  assert.ok(gems.includes("'--vf-on-primary'") && gems.includes('onPrimary'));
+  const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+  assert.ok(!app.includes('window.prompt(') || app.includes('native window.prompt'));
+  assert.ok(!/[^.]prompt\(t\(/.test(app)); // no live native prompt call
+  assert.ok(app.includes("e.key === 'Escape'")); // confirm/prompt Escape
+  const sw = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
+  assert.ok(sw.includes('docintel-shell-v5') && sw.includes('res.ok') && sw.includes('poisoned'));
+  const store = readFileSync(new URL('../src/local/store.ts', import.meta.url), 'utf8');
+  assert.ok(store.includes('errVaultExists')); // create never overwrites a vault
+  assert.ok(store.includes('transaction.oncomplete')); // resolve on commit
 });

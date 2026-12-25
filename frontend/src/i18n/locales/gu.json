@@ -173,5 +173,6 @@
   "stepReview": "ચકાસો",
   "clearSearch": "શોધ સાફ કરો",
   "noAuditYet": "હજી કોઈ પ્રવૃત્તિ નથી — અપલોડ અથવા શોધ કરો, તે અહીં નોંધાશે.",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "errVaultExists": "A vault already exists on this device. Reload the page and unlock it with its passphrase — creating a new one would orphan your documents."
 }

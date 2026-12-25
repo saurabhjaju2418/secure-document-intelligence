@@ -173,5 +173,6 @@
   "stepReview": "Проверить",
   "clearSearch": "Очистить поиск",
   "noAuditYet": "Активности пока нет — загрузите или выполните поиск, и это запишется здесь.",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "errVaultExists": "A vault already exists on this device. Reload the page and unlock it with its passphrase — creating a new one would orphan your documents."
 }

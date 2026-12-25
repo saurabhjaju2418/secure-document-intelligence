@@ -173,5 +173,6 @@
   "stepReview": "확인",
   "clearSearch": "검색 지우기",
   "noAuditYet": "아직 활동이 없습니다 — 업로드하거나 검색하면 여기에 기록됩니다.",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "errVaultExists": "A vault already exists on this device. Reload the page and unlock it with its passphrase — creating a new one would orphan your documents."
 }

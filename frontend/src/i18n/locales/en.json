@@ -173,5 +173,6 @@
   "stepReview": "Review",
   "clearSearch": "Clear search",
   "noAuditYet": "No activity yet — upload or search and it will be recorded here.",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "errVaultExists": "A vault already exists on this device. Reload the page and unlock it with its passphrase — creating a new one would orphan your documents."
 }
