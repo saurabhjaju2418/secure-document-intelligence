@@ -4,7 +4,7 @@ import jakarta.validation.Valid;import jakarta.validation.constraints.NotBlank;
 import org.springframework.http.*;import org.springframework.security.core.Authentication;import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;import java.util.*;
-@Validated @RestController @RequestMapping("/api") public class DocumentController{
+@Validated @RestController @RequestMapping({"/api/v1","/api"}) public class DocumentController{ // canonical /api/v1; unversioned /api alias kept. Live VaultFind app is local-first, calls no document API.
  private final DocumentService service;public DocumentController(DocumentService s){service=s;}
  private boolean admin(Authentication a){return a.getAuthorities().stream().anyMatch(x->x.getAuthority().equals("ROLE_ADMIN"));}
  @GetMapping("/me") public MeView me(Authentication a){return new MeView(a.getName(),a.getAuthorities().stream().map(Object::toString).toList(),service.storageMode());}

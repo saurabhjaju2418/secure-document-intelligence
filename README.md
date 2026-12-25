@@ -108,3 +108,12 @@ with non-Latin scripts (e.g. Hindi, Arabic).
 import it in `frontend/src/i18n/index.ts` and add one line each to
 `LOCALES` and `LANGUAGES` (plus `RTL_CODES` if right-to-left). Missing keys
 fall back to English, so partial translations work.
+
+## API versioning
+
+The optional backend HTTP API is versioned in the URL path. The canonical base is **`/api/v1`**
+(e.g. `GET /api/v1/documents`, `POST /api/v1/documents/upload`). The older unversioned `/api/...`
+routes remain as a **backward-compatible alias**; new integrations must use `/api/v1`. Breaking
+changes will ship as `/api/v2` alongside v1. Role rules are identical on both prefixes.
+Note: the live VaultFind app is local-first — documents never leave the device and it calls no
+document API; this versioning applies to the optional backend only.

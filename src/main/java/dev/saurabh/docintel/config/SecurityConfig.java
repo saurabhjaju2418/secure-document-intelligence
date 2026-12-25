@@ -34,8 +34,8 @@ import org.springframework.web.cors.*;import java.util.*;
    .sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
    .authorizeHttpRequests(a->a
     .requestMatchers("/actuator/health","/actuator/info","/swagger-ui/**","/swagger-ui.html","/v3/api-docs/**").permitAll()
-    .requestMatchers(HttpMethod.POST,"/api/documents","/api/documents/upload","/api/documents/*/share").hasAnyRole("EDITOR","ADMIN")
-    .requestMatchers(HttpMethod.DELETE,"/api/documents/*").hasAnyRole("EDITOR","ADMIN")
+    .requestMatchers(HttpMethod.POST,"/api/v1/documents","/api/v1/documents/upload","/api/v1/documents/*/share","/api/documents","/api/documents/upload","/api/documents/*/share").hasAnyRole("EDITOR","ADMIN")
+    .requestMatchers(HttpMethod.DELETE,"/api/v1/documents/*","/api/documents/*").hasAnyRole("EDITOR","ADMIN")
     .requestMatchers(HttpMethod.GET,"/api/**").hasAnyRole("VIEWER","EDITOR","ADMIN")
     .anyRequest().authenticated());}
  private Converter<Jwt,AbstractAuthenticationToken> jwtRoles(){return jwt->{
