@@ -1,1 +1,3 @@
-/* /index.html 200
+# No SPA catch-all: VaultFind uses hash sections only (no path routes).
+# A /* -> /index.html 200 rule made missing /assets/* files return HTML
+# with immutable cache headers; missing paths now serve 404.html (404).
